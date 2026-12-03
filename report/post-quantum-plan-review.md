@@ -307,26 +307,31 @@ Governance owner keys were not exposed at genesis, but each multisig action publ
 
 ## 12. Playbooks for the four scenarios
 
-Six preconditions are missing on mainnet as released:
+Seven preconditions are missing on mainnet as released:
 
 - **P1**, a way to schedule a mainnet upgrade, armed at least 8 epochs (two days) ahead (gap 3; inventory B4; feasibility A2);
 - **P2**, a trusted checkpoint for new nodes (gap 4; inventory A3);
 - **P3**, release signing that survives the break (gap 2; accounts C.9);
 - **P4**, a delay on the governance multisig (gap 1; accounts C.1);
 - **P5**, a decision-maker and a way to reach operators if governance and release keys are suspect, not found in anything read (gap 6; feasibility B.6);
-- **P6**, registered post-quantum validator keys and a replacement runbook, of which a sketch exists (gap 5; feasibility B.5, B.6).
+- **P6**, registered post-quantum validator keys and a replacement runbook, of which a sketch exists (gap 5; feasibility B.5, B.6);
+- **P7**, an account-freeze build, specified and rehearsed (gap 8; section 7, step 6; accounts B path 6).
 
 **Warning.**
-Before: P1 to P6 and the first cryptography upgrade (section 7).
-First day: set a key-registration deadline at least three epochs before activation (feasibility B.5).
+Before: P1 to P5, the key contract open for registration, and the first cryptography upgrade built and shipped dormant (section 7).
+First day: set a key-registration deadline that falls before the arming release is cut, which is at least 8 epochs before activation; the three-epoch committee lead is then met as well (feasibility A2, B.5).
 First week: once all ten keys are registered and checked, cut the arming release with the key snapshot pinned and a post-quantum release signature (feasibility A3, B.5; accounts C.9).
 Who decides: the project lead, through the normal release process.
 
 **Sudden.**
 Every row marked *breaks* in section 3 opens at once, gaps 1, 2 and 4 of section 6 first.
-Before: all of P1 to P6; without them nothing is repaired within a week, since replacement keys must be post-quantum and stage 1 alone is 13.5 to 24 engineer-weeks of node work before audit and rehearsal (feasibility A5).
-First day: operators start no new node from peers and install nothing whose digest is unconfirmed out of band; running nodes keep their records, and with P4 forged governance transactions wait in public to be cancelled (inventory A3; accounts C.1, C.9).
-First week: an upgrade that writes new post-quantum keys from an out-of-band table (feasibility B.6) and refuses ECDSA transactions before theft starts, since nothing found supports reverting committed blocks (accounts B path 6); both need P1.
+Before: all of P1 to P7, and stage 1 built and shipped dormant; without them nothing is repaired within a week, since replacement keys must be post-quantum and stage 1 alone is 13.5 to 24 engineer-weeks of node work before audit and rehearsal (feasibility A5).
+Even with them, a week can protect records, consensus results and accounts, but not live consensus: votes and certificates stay forgeable, so the chain can be halted or its ordering shaped, until stage 2 (6 to 13 engineer-weeks) is live (feasibility A4, A5).
+First day: operators start no new node from peers and install nothing whose digest is unconfirmed out of band; running nodes keep their records (inventory A3; accounts C.9).
+With P4, forged governance transactions wait in public, and at worst both sides block each other, which buys time for the upgrade (accounts C.1).
+First week: an upgrade that writes new post-quantum keys from an out-of-band table (feasibility B.6), and the P7 freeze; both need P1.
+The freeze stops every transaction, governance and post-quantum smart accounts included, until a non-ECDSA transaction type exists, because every accepted type is ECDSA-signed (`crates/types/src/lib.rs:86-88`; accounts A5, A11).
+It limits theft but cannot be timed to precede it, since theft may be the first sign, and nothing found supports reverting committed blocks (accounts B path 6).
 Who decides: nobody is named, and the deciding keys are themselves in doubt.
 
 **Curve break.**
@@ -334,15 +339,16 @@ Whether BLS12-381 falls too is unknown (section 4); if it does, this is Sudden.
 If it holds, consensus signatures and new-node sync hold (inferred), but accounts, owners who have signed and validators' execution keys do not (accounts C.4).
 Even then, exposed governance owner keys reach the committee: the multisig owns the registry, so a forger can eject validators, admit its own and pick the committee within a few epochs, and the same owners control the ten validator Safes (accounts C.2, C.3; `tn-contracts/src/consensus/ConsensusRegistry.sol:357,941,957`).
 A forged Ed25519 release signature, with a way to deliver the files, can expose every updating validator's BLS key, also turning this into Sudden (accounts C.9).
-Before: P1, P3, P4, P5 and separate owners for the validator Safes.
+Before: P1, P3, P4, P5, P7 and separate owners for the validator Safes.
 First day: operators install only releases whose post-quantum signature (P3) verifies or whose digests are confirmed out of band.
-First week: an upgrade that refuses ECDSA transactions.
+First week: the P7 freeze, with the limits given under Sudden.
 Who decides: as in Sudden.
 
 **Lattice break.**
 Before: validator signatures kept hybrid, as reviewers advise mixing mathematical foundations (landscape B), and P3 built on hash-based SLH-DSA, which RFC 9980 allows (accounts C.9).
-First day: with both in place, nothing is yet forgeable (inferred).
-First week: replace every post-quantum key at once by an upgrade, because "no transaction can be trusted if the signature scheme authorising it is broken" (feasibility B.6).
+First day: no validator signature, release or consensus record is yet forgeable, but accounts and post-quantum key rotations that rely on ML-DSA alone are (inferred; feasibility B.6).
+First week: freeze post-quantum key rotations, because "no transaction can be trusted if the signature scheme authorising it is broken" (feasibility B.6), and move ML-DSA-only accounts.
+Then plan an upgrade that changes the second signature to a different family, which nothing here sizes, since every estimate assumes ML-DSA-65 (feasibility A5); the BLS half protects consensus meanwhile (section 8).
 Who decides: the normal release process, signed with the hash-based key.
 
 ## 13. What may be claimed, and when to update the one-pager
