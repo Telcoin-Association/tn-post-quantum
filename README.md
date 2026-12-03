@@ -13,6 +13,8 @@ The other is an internal report that proposes improvements to that plan, and str
 | `tools/` | `build-pdf.sh` and the `Dockerfile` for its toolchain | Maintainers |
 | `report/` | `post-quantum-plan-review.md`, the review of the plan | Internal |
 | `research/` | The evidence both documents cite, including the strategy as it was received | Internal |
+| `research/evidence/` | The key-exchange probe and the signature benchmark: source, lockfile, scripts and recorded output | Internal |
+| `follow-ups/` | Standalone notes on things the review noticed in the code that are outside its scope | Internal |
 | `tasks/` | Working files; not committed (see `.gitignore`) | Nobody |
 
 ## Public versus internal
@@ -22,7 +24,7 @@ It states what protects each part of the network today, which parts are exposed,
 
 The one-pager makes forward-looking statements to token holders, so it is a draft until the Association's legal and communications review has passed it.
 
-Everything under `report/` and `research/` is internal.
+Everything under `report/`, `research/` and `follow-ups/` is internal.
 Each file there starts with a line saying so, and it may be candid about weaknesses.
 Do not quote it on the page, and do not send it outside.
 Split it out before this repository ever gets a public remote.
@@ -83,8 +85,8 @@ The list of banned words lives in one array near the top of `tools/build-pdf.sh`
 - The page has three layout hooks, described at the top of `one-pager/theme.css`: `<div class="wide">` for the note and the "What protects what" table, `<div class="columns">` for the two columns below it, and `<div class="col-break"></div>` where the right column starts.
 - A note written as `> [!NOTE]` prints as a pale blue callout.
 - Write one sentence per line, in British English.
-- The page is nearly full at about 520 words.
-  With the placeholder text, the left column had room for about 130 more words and the right column for about 40.
+- The page is full at about 620 words, counting the table.
+  The left column is the tight one: when it runs past the foot of the page, the whole right column moves to a second page and the build fails.
   Each extra line in the table costs a line in both columns.
 - In the table, a 12-word cell fits on two lines in the Path column and wraps to three in the Protected by and Exposure columns; a row is as tall as its tallest cell.
   Keep cells short, and keep the first column's labels to two words, because that column never wraps.
