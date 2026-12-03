@@ -18,7 +18,7 @@
 | Node links | Hybrid key exchange (X25519 with ML-KEM-768) | Session secrecy covered; identity checks still classical | Post-quantum identity checks to follow |
 
 - Hashes protect the record; signatures decide who may add to it.
-- Telcoin Network is not yet post-quantum: it uses Ethereum's signature schemes and will replace them as set out here.
+- Telcoin Network is not yet post-quantum: it relies on elliptic-curve signatures, as Ethereum does, and plans to add post-quantum ones.
 
 </div>
 
@@ -49,7 +49,7 @@ The mainnet genesis committee has ten validators, each admitted by governance, s
 ## The plan
 
 - Validators add post-quantum signatures beside BLS through a network upgrade.
-  This work is Telcoin's own, because its consensus is its own.
+  This work falls to Telcoin Network itself, because its consensus layer is not Ethereum's.
   A committee this small can carry one post-quantum signature per validator, without the signature-aggregation research that much larger validator sets need.
 - Accounts follow Ethereum.
   The EVM community is developing post-quantum account signatures together, and Telcoin Network will adopt its standards through an upgrade.
