@@ -361,8 +361,8 @@ Who decides: as in Sudden.
 
 **Lattice break.**
 Before: validator signatures kept hybrid, as reviewers advise mixing mathematical foundations (landscape B), and P3 built on hash-based SLH-DSA, which RFC 9980 allows (accounts C.9).
-First day: no validator signature, release or consensus record is yet forgeable, but accounts and post-quantum key rotations that rely on ML-DSA alone are (inferred; feasibility B.6).
-First week: freeze post-quantum key rotations, because "no transaction can be trusted if the signature scheme authorising it is broken" (feasibility B.6), and move ML-DSA-only accounts.
+First day: no validator signature, release or consensus record is yet forgeable, but accounts that rely on ML-DSA alone are; key registrations and rotations also need the validator's address, which still holds (inferred; feasibility B.6).
+First week: move ML-DSA-only accounts, and withdraw any public claim that rests on ML-DSA alone (section 13).
 Then plan an upgrade that changes the second signature to a different family, which nothing here sizes, since every estimate assumes ML-DSA-65 (feasibility A5); the BLS half protects consensus meanwhile (section 8).
 Who decides: the normal release process, signed with the hash-based key.
 
