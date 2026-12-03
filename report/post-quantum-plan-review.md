@@ -136,34 +136,40 @@ Mainnet v1.0.0 was released with BLS-only committee keys, so every "at genesis" 
 
 | Claim (section) | Verdict | What is true instead |
 |---|---|---|
-| Consensus cryptography can change without altering the EVM (1) | Holds with a correction | Committee keys come from the registry, proof of possession uses an EVM precompile, the seed feeds `PREVRANDAO`; transaction formats are untouched (feasibility A6) |
+| Consensus cryptography can change without fundamentally altering the EVM (1) | Holds with a correction | Committee keys come from the registry, proof of possession uses an EVM precompile, the seed feeds `PREVRANDAO`; transaction formats are untouched (feasibility A6) |
 | Hybrid consensus at genesis (2, recommendation) | Does not hold for the launched network | Genesis is BLS-only (`crates/types/src/genesis.rs:149`); the aim becomes the first cryptography upgrade (feasibility A3) |
-| BLS key 48 bytes, signature 96 (2) | Wrong | Swapped (`crates/types/src/crypto/bls_signature.rs:87-90`; signatures D.1) |
+| BLS key 48 bytes, signature 96 (2) | Wrong | Swapped: those are the other BLS variant's sizes (`crates/types/src/crypto/bls_signature.rs:87-90`; `crates/types/src/crypto/bls_public_key.rs:94`; signatures D.1) |
 | 23,259 bytes per certificate at ten validators (2) | Holds with a correction | Right only by coincidence: the BLS term is 48 bytes too high and framing is left out; it omits the rate (about 670 KiB/s per validator) and the 12,000-byte gossip limit no hybrid certificate fits (signatures C.3, C.5, D.2) |
 | No need to wait for aggregation (2) | Holds with a correction | At 10 to 25 validators, with three transport and archive changes; not at 100 (section 8) |
 | Node sync: "verify PQ certificates back to genesis" (3) | Does not hold for the launched network | History is frozen by hash under the first post-quantum-signed epoch record, anchored by keys pinned in a release (feasibility A3) |
 | ML-DSA precompile; smart accounts (4) | Holds with a correction | Smart accounts work today through ERC-4337, with unaudited verifiers (accounts B path 1); validator keys need no precompile (feasibility B.3) |
 | Hybrid ML-KEM-768 key exchange (5) | Holds | v1.0.0 nodes negotiate it (shown on the locked library versions); authentication stays classical (inventory C.3, C.4) |
 | Avoiding Ethereum's problems (6) | Holds with a correction | Except the genesis row: history needs no migration, only the pinned anchor (feasibility A3) |
-| Accounts "independently of Ethereum's upgrade schedule" (recommendation) | Holds with a correction | Smart accounts need no upgrade, but formats should follow Ethereum; lead only where Telcoin alone can act: validator keys, trust anchors, governance keys, release signing, the emergency plan (accounts B, "Follow, anticipate or lead") |
+| Accounts "independently of Ethereum's upgrade schedule" (recommendation) | Holds with a correction | Smart accounts need no upgrade, but formats should follow Ethereum; lead only where Telcoin alone can act: validator keys, trust anchors, governance keys, release signing, the emergency plan (this report's judgement; account stances from accounts B, "Follow, anticipate or lead") |
 
 Its section 7 priority table:
 
 | Strategy row (priority, rating) | This review |
 |---|---|
 | PQ key registration, genesis configuration (P0, Medium) | First, with no upgrade, through a separate contract (section 7, step 4); genesis configuration becomes a pinned key snapshot (feasibility A3, B.3, B.7) |
-| Hybrid consensus and epoch certificates (P0, High) | Split: stage 1, epoch records and consensus results, 13.5 to 24 engineer-weeks; stage 2, votes and certificates, 6 to 13 after load tests; neither counts the contract side, audit or rehearsal (feasibility A4, A5) |
+| Hybrid consensus and epoch certificates (P0, High) | Split: stage 1, epoch records and consensus results, 13.5 to 24 engineer-weeks; stage 2, votes and certificates, 6 to 13 including load tests; neither counts the contract side, library evaluation, audit, rehearsal, or a redesign the load tests may force at larger committees (feasibility A4, A5) |
 | PQ-secured registry and governance (P0, Medium–high) | High: a registry code swap is more than eight engineer-weeks, with no mainnet swap path; governance is account work (feasibility B.8) |
 | Independent audit (P0, High) | Agree, with the pinned anchor in scope (feasibility A6) |
 | ML-DSA precompile (P1, Medium) | Medium, off the validator critical path (feasibility B.3, B.8) |
+| Quantum-resistant smart account standard (P1, Medium) | Follow: ERC-4337 pilots now, production after an audited verifier (section 10) |
 | PQ treasury and stablecoin administration (P1, Medium) | Sooner: the governance multisig ranks first by consequence (section 6) |
 | Hybrid validator communications (P1, Medium–high) | Key exchange done; peer identity later (inventory C.3; feasibility A2 item 11) |
+| Efficient PQ signature aggregation (P2, High) | Not needed at 10 to 25 validators once the transport changes; individual signatures stop working by 100 (section 8) |
 | Native PQ transaction types (P2, High) | Follow Ethereum (section 10) |
 | Ecosystem and bridge migration (P2, High) | Bridge settings can be hardened now (accounts C.7) |
 
 Keep the document's spine: hybrid, not replacement; ML-DSA-65; both signatures required; individual signatures rather than aggregation, affordable for ten validators once the transport changes (signatures Recommendation 5); post-quantum authority over the whole chain of trust; and no claim that the whole network is quantum-proof.
 
-It omits hash-based signatures for long-lived root keys (signatures Recommendation 2); post-quantum release signing first, since every pinned anchor rests on it (feasibility A3); a trusted checkpoint; key rotation, which does not exist (feasibility B.2); the governance multisig (section 6); and randomness (section 9).
+It omits hash-based signatures for long-lived root keys (signatures Recommendation 2), and a trusted checkpoint, since it planned to verify history from genesis instead (its section 3; feasibility A3).
+It lists post-quantum release signing but gives it no priority, though every pinned anchor rests on it (feasibility A3).
+It assumes validator key rotation exists; it does not (feasibility B.2).
+It treats governance in general terms and misses the specific exposure: a three-of-seven multisig that holds 99.9% of supply, is the only minter and owns the registry (section 6).
+It flags randomness for review but does not say that ML-DSA cannot replace the unique BLS seed signature (section 9).
 
 ## 6. Gaps, ranked
 
