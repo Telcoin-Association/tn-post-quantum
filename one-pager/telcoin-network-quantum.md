@@ -13,9 +13,9 @@
 | Ledger record | 256-bit hashes (BLAKE3, Keccak-256) | Weakened only modestly by known quantum attacks | No change planned |
 | Validator votes | BLS12-381 signatures | Forgeable by a large quantum computer | Post-quantum signatures, by network upgrade |
 | Randomness | Hashes of validator signatures | Predictable if validator keys are broken | Redesign to follow the validator upgrade |
-| Accounts | secp256k1 signatures, as on Ethereum | Forgeable once an account's public key is known | Ethereum's post-quantum account standards |
+| Accounts | secp256k1 signatures, as on Ethereum | Forgeable once an account's public key is known | Ethereum's post-quantum account standards, once agreed |
 | Keys on disk | AES-256, keyed by a passphrase | Not meaningfully weakened | No change needed |
-| Node links | Hybrid key exchange (X25519 with ML-KEM-768) | Session secrecy covered; identity checks still classical | Post-quantum identity checks to follow |
+| Node links | Hybrid key exchange (X25519 with ML-KEM-768) | Session secrecy covered; identity checks still classical | Post-quantum identity checks planned |
 
 - Hashes protect the record; signatures decide who may add to it.
 - Telcoin Network is not yet post-quantum: it relies on elliptic-curve signatures, as Ethereum does, and plans to add post-quantum ones.
@@ -53,7 +53,7 @@ The mainnet genesis committee has ten validators, each admitted by governance, s
   This work falls to Telcoin Network itself, because its consensus layer is not Ethereum's.
   A committee this small can use one post-quantum signature per validator, at the cost of larger messages, without the signature-aggregation research that much larger validator sets need.
 - Accounts follow Ethereum.
-  The EVM community is developing post-quantum account signatures together, and Telcoin Network will adopt its standards through an upgrade.
+  The EVM community is developing post-quantum account signatures together, and Telcoin Network plans to adopt the resulting standards through an upgrade.
 - Ordering and execution are separate layers, so a new account signature changes how transactions are checked, not how they are ordered.
 
 ## For holders
