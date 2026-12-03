@@ -206,8 +206,9 @@ Sizes come from the research; none includes an external audit or a testnet rehea
 3. **Publish a post-quantum release signature** with every release now, beside the Ed25519 one: an ML-DSA-65 + Ed25519 composite from Sequoia `sq` 1.4, or a stand-alone SLH-DSA signature from OpenSSL 3.5 (accounts C.9; landscape F).
    Require it once a script release ships a verifier that can check it, since GnuPG cannot (section 11); not estimated.
 4. **Register validator post-quantum keys:** deploy the separate key contract by ordinary transaction, and have every eligible validator register an ML-DSA-65 key, authorised by its address and a BLS cross-signature, with nodes checking the ML-DSA proof off chain (feasibility B.3).
-   Genesis validators register from their Safes, whose owners are the governance owners, so this follows step 2 (accounts C.2).
-   The contract and `keytool` are M each, about 2 to 6 engineer-weeks plus about one auditor-week, with no upgrade; the node read path (L) and keyed-first selection (S to M), 3.5 to 11 more, ship with the first upgrade and overlap its items 6 and 7 (feasibility A2, B.7).
+   Genesis validators register from their Safes, whose owners are the governance owners, so those Safes should get their own owners first (step 2); registration need not wait for the delay guard's trial, and owners alone cannot register a rogue key, because the operator's BLS cross-signature is also required (accounts C.2; feasibility B.3).
+   The contract and `keytool` are M each, about 2 to 6 engineer-weeks plus about one auditor-week, with no upgrade; the node read path (L) and keyed-first selection (S to M), 3.5 to 11 more, ship with the first upgrade (feasibility A2, B.7).
+   The read path overlaps the first upgrade's item 6 and `keytool` its item 7, so these figures must not simply be added to stage 1's.
    The research's own total, "roughly 7 to 14", does not follow from its table, which sums to 5.5 to 17 on its own scale (feasibility B.7); all of it depends on the library choice (section 8).
 5. **Ship a trusted checkpoint:** each release pins a recent epoch-record digest, also published elsewhere, so a forger needs keys of a committee after the pin, not of any past one (inferred from feasibility A3).
    M in its post-upgrade form (feasibility A3 item 13); depends on step 3, because the release joins the chain of trust.

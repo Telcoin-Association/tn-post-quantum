@@ -967,7 +967,8 @@ These are judgements from the code read for this part, not measurements (inferre
 
 The least risky path (route 4, `keytool`, the node read path and the activation gate) comes to about M + M + L + M, roughly 7 to 14 engineer-weeks plus one small contract audit.
 Correction from the report's fact-check: on this document's own scale (S under 1, M 1 to 3, L 3 to 8) the four rows sum to 6 to 17 engineer-weeks, or 5.5 to 17 with the activation gate at S as its row allows, so "7 to 14" does not follow from the table.
-Only the contract and `keytool` rows (2 to 6 engineer-weeks) need no network upgrade; the node read path and keyed-first selection (3.5 to 11) ship with the first upgrade and overlap items 6 and 7 of Part A, which stage 1's 13.5 to 24 already counts.
+Only the contract and `keytool` rows (2 to 6 engineer-weeks) need no network upgrade; the node read path and keyed-first selection (3.5 to 11) ship with the first upgrade.
+The read path overlaps item 6 of Part A and `keytool` overlaps item 7, both of which stage 1's 13.5 to 24 already counts.
 That excludes the hybrid certificate and epoch-certificate work, which other parts of this document size.
 Choosing routes 1 or 2 instead adds the XL swap and a full registry audit, and route 1 adds the precompile.
 
