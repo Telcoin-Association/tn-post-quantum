@@ -50,7 +50,7 @@ The mainnet genesis committee has ten validators, each admitted by governance, s
 
 - Validators add post-quantum signatures beside BLS through a network upgrade.
   This work falls to Telcoin Network itself, because its consensus layer is not Ethereum's.
-  A committee this small can carry one post-quantum signature per validator, without the signature-aggregation research that much larger validator sets need.
+  A committee this small can use one post-quantum signature per validator, at the cost of larger messages, without the signature-aggregation research that much larger validator sets need.
 - Accounts follow Ethereum.
   The EVM community is developing post-quantum account signatures together, and Telcoin Network will adopt its standards through an upgrade.
 - Ordering and execution are separate layers, so a new account signature changes how transactions are checked, not how they are ordered.
