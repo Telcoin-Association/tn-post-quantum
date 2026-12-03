@@ -14,7 +14,7 @@
 | Validator votes | BLS12-381 signatures | Forgeable by a large quantum computer | Post-quantum signatures, by network upgrade |
 | Randomness | Hashes of validator signatures | Predictable if validator keys are broken | Redesign to follow the validator upgrade |
 | Accounts | secp256k1 signatures, as on Ethereum | Forgeable once an account's public key is known | Ethereum's post-quantum account standards, once agreed |
-| Keys on disk | AES-256, keyed by a passphrase | Not meaningfully weakened | No change needed |
+| Keys on disk | AES-256, keyed by a passphrase | Encryption little affected | No change needed |
 | Node links | Hybrid key exchange (X25519 with ML-KEM-768) | Session secrecy covered; identity checks still classical | Post-quantum identity checks planned |
 
 - Hashes protect the record; signatures decide who may add to it.
