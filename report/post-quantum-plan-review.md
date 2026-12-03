@@ -30,8 +30,8 @@ Decisions needed, with this report's recommendation:
 1. **Governance multisig.** Add a delay guard and a timelock vault, and give the validator and reserve Safes their own owners?
    Yes, after a testnet trial.
    Owner: to be named.
-2. **Release signing.** Require two signatures, one post-quantum, and confirm which keys the scripts should trust?
-   Yes.
+2. **Release signing.** Publish a second, post-quantum signature with every release now, require it once a script release can verify it, and confirm which keys the scripts should trust?
+   Yes; GnuPG, which the scripts run, cannot check it.
    Owner: to be named.
 3. **Fork gate.** Ship the mainnet fork-gate machinery, dormant, in the next ordinary release?
    Yes: it puts machinery that has never run on mainnet into production; an emergency path also needs the emergency code shipped dormant behind its own gate (decision 7).
@@ -203,8 +203,8 @@ Sizes come from the research; none includes an external audit or a testnet rehea
 1. **Name owners:** one for the validator migration, and an emergency group with a channel to operators (section 12, P5); not estimated.
 2. **Harden the governance multisig:** a delay guard once tested on the testnet, the bulk of the balance in a timelock vault, separate owners for the twenty validator and reserve Safes, and signing owners replacing their keys in the same batch (accounts C.1, C.2).
    Not estimated; a faulty guard can lock the Safe.
-3. **Add a post-quantum release signature**, an ML-DSA-65 + Ed25519 composite from Sequoia `sq` 1.4 or SLH-DSA, beside the Ed25519 one, and require two signatures (accounts C.9; landscape F).
-   Not estimated; enforcing it needs a new script release (section 11).
+3. **Publish a post-quantum release signature** with every release now, beside the Ed25519 one: an ML-DSA-65 + Ed25519 composite from Sequoia `sq` 1.4, or a stand-alone SLH-DSA signature from OpenSSL 3.5 (accounts C.9; landscape F).
+   Require it once a script release ships a verifier that can check it, since GnuPG cannot (section 11); not estimated.
 4. **Register validator post-quantum keys:** deploy the separate key contract by ordinary transaction, and have every eligible validator register an ML-DSA-65 key, authorised by its address and a BLS cross-signature, with nodes checking the ML-DSA proof off chain (feasibility B.3).
    Genesis validators register from their Safes, whose owners are the governance owners, so this follows step 2 (accounts C.2).
    The contract and `keytool` are M each, about 2 to 6 engineer-weeks plus about one auditor-week, with no upgrade; the node read path (L) and keyed-first selection (S to M), 3.5 to 11 more, ship with the first upgrade and overlap its items 6 and 7 (feasibility A2, B.7).
