@@ -33,8 +33,8 @@ Decisions needed, with this report's recommendation:
 2. **Release signing.** Require two signatures, one post-quantum, and confirm which keys the scripts should trust?
    Yes.
    Owner: to be named.
-3. **Fork gate.** Ship a dormant mainnet fork gate in the next ordinary release?
-   Yes.
+3. **Fork gate.** Ship the mainnet fork-gate machinery, dormant, in the next ordinary release?
+   Yes: it puts machinery that has never run on mainnet into production; an emergency path also needs the emergency code shipped dormant behind its own gate (decision 7).
    Owner: to be named.
 4. **Key registration.** Register validators' post-quantum keys through a separate contract rather than a registry code swap?
    Yes, now.
@@ -46,7 +46,7 @@ Decisions needed, with this report's recommendation:
    Records and results first, armed only when all ten keys are registered and checked.
    Owner: to be named.
 7. **Emergency authority.** Name who decides, and how operators are reached, if governance or release keys are suspect?
-   Yes, now, with a rehearsed re-key upgrade.
+   Yes, now, with a rehearsed re-key upgrade shipped dormant.
    Owner: to be named.
 8. **Accounts and wording.** Follow Ethereum on accounts, with ERC-4337 pilots now, and adopt section 13's claims and triggers?
    Yes.
@@ -180,7 +180,7 @@ Sizes follow feasibility A2: S is under one engineer-week, M one to three.
 |---|---|---|---|---|
 | 1 | Governance multisig: three of seven secp256k1 owners, no delay or guard, the same owners as twenty other Safes | Three forged owner signatures reach 99,999,983,000 TEL, minting, fee income and the choice of validators | Delay guard, timelock vault, separate owners: no (moving mint and fee income: yes); not estimated | accounts C.1 to C.3 |
 | 2 | Release signing: Ed25519, threshold one | One forged signature, plus a way to deliver files, puts chosen code on every updating validator | Two signatures, one post-quantum: no; not estimated | accounts C.9 |
-| 3 | Mainnet builds cannot schedule an upgrade, and nothing detects a node on the wrong schedule | No fix that needs an upgrade can ship, even in an emergency | Mainnet fork gate, shipped dormant: arming it is the upgrade; S | inventory B4; feasibility A2 item 0 |
+| 3 | Mainnet builds compile no fork comparison, so cannot yet schedule an upgrade; a node on the wrong schedule is caught only when it diverges | Every fix that needs an upgrade must first add gate machinery never run on mainnet, and in an emergency only code already in the binary can be armed quickly | Mainnet fork gate, shipped dormant: no (arming it is the upgrade); S; emergency code dormant behind its own gate, so arming changes only constants and data | inventory B4; feasibility A2 item 0; `crates/types/src/forks.rs:244-248,940-955` |
 | 4 | New nodes trust BLS-signed epoch records to genesis, with no trusted checkpoint; consensus results need 4 of 10 | Five recovered keys of any past committee of ten certify a false epoch record, because a record may shrink its committee to seven, whose quorum is five | Trusted checkpoint: no, M (post-upgrade sizing); then hybrid records and pinned keys: yes, with no quorum counted against a committee the record itself declares | inventory A3; feasibility A3; `crates/types/src/primary/epoch.rs:85-111,145-162` |
 | 5 | No post-quantum validator keys; a key changes only by exit and a second stake | Recovered BLS keys sign live votes: halt, equivocate, shape ordering | Register keys: no, 7 to 14 engineer-weeks; sign with them: yes | feasibility B.2, B.3, B.7 |
 | 6 | No emergency plan found: no decision-maker if governance or release keys are suspect, no prepared re-key upgrade | Days lost while a forger acts | Name the group; rehearse the re-key upgrade: yes; M | feasibility B.6, B.7 |
@@ -192,7 +192,7 @@ Sizes follow feasibility A2: S is under one engineer-week, M one to three.
 | 12 | Documentation the code contradicts | Assumed protection | Correct it: no; not estimated | inventory A9, B9 |
 
 Gaps 1, 2, 8 and 10, and probably 7, open under a classical break of 256-bit curves as well as a quantum computer; gaps 4, 5 and 9 open as well if the break reaches BLS12-381 (section 4).
-Every fix that needs an upgrade waits on gap 3, the cheapest to close.
+Every fix that needs an upgrade waits on gap 3, the cheapest of the estimated fixes.
 
 ## 7. Next steps for a launched network
 
@@ -209,13 +209,14 @@ Sizes come from the research; none includes an external audit or a testnet rehea
    About 7 to 14 engineer-weeks with the node read path and activation gate, plus a small contract audit (feasibility B.7); depends on the library choice (section 8).
 5. **Ship a trusted checkpoint:** each release pins a recent epoch-record digest, also published elsewhere, so a forger needs keys of a committee after the pin, not of any past one (inferred from feasibility A3).
    M in its post-upgrade form (feasibility A3 item 13); depends on step 3, because the release joins the chain of trust.
-6. **Prepare for emergencies:** write and rehearse the re-key upgrade (feasibility B.6, M) and the account-freeze specification (accounts B path 6, not estimated), and confirm the bridge's configuration (accounts C.7).
+6. **Prepare for emergencies:** write, rehearse and ship dormant the re-key upgrade (feasibility B.6, M) and the account-freeze specification (accounts B path 6, not estimated), and confirm the bridge's configuration (accounts C.7).
 7. **Correct the documentation** (inventory A9, B9) and agree the update triggers in section 13.
 
 **The first cryptography upgrade**, stage 1 in feasibility A4, is 13.5 to 24 engineer-weeks of node work, roughly two to three months for three engineers, excluding the contract side, audit and rehearsal; it depends on steps 3 and 4 (feasibility A5).
 
-1. **Mainnet fork gate** (S), shipped dormant in the next ordinary release so that an emergency has a path too (this report's judgement).
-   An upgrade is armed at least 8 epochs (two days) ahead, and every node must run the armed build before the epoch preceding it closes (feasibility A2).
+1. **Mainnet fork gate** (S), shipped dormant in the next ordinary release, so that the machinery is written, tested and in production on mainnet, where it has never run (this report's judgement).
+   It is not by itself an emergency path: fork points are compile-time constants, so emergency code must already be in the binary, dormant behind its own gate, for arming to be a change of constants and data (`crates/types/src/forks.rs:940-955`).
+   An upgrade is armed at least 8 epochs (two days) ahead, and every node must run the armed build before the epoch preceding it closes; a node on the wrong schedule is caught only when it diverges (feasibility A2).
 2. **Hybrid epoch records and consensus results**, the result threshold raised to 7 of 10, with the registered keys pinned as a snapshot in the arming release (feasibility A3, A4).
    This protects history from the upgrade epoch on, not live votes.
 3. **Activation rule:** registration closes at least three epochs before activation, because each committee is chosen three epochs ahead; the arming release waits until all ten keys are registered and checked; BLS-only votes are never accepted afterwards (feasibility B.5).
