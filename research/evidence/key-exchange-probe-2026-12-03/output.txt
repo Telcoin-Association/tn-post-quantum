@@ -1,0 +1,37 @@
+[cfg] node client kx_groups (offer order): X25519MLKEM768 (0x11EC), X25519 (0x001D), secp256r1 (0x0017), secp384r1 (0x0018)
+[cfg] node client cipher suites: TLS13_CHACHA20_POLY1305_SHA256, TLS13_AES_256_GCM_SHA384, TLS13_AES_128_GCM_SHA256
+[cfg] node server kx_groups: X25519MLKEM768 (0x11EC), X25519 (0x001D), secp256r1 (0x0017), secp384r1 (0x0018)
+[cfg] SSLKEYLOGFILE set: false
+[udp] transport: QUIC v1 over UDP loopback, quinn 0.11.9, carried quinn-proto 0.11.19
+[udp] client negotiated group: X25519MLKEM768 (0x11EC)
+[udp] server negotiated group: X25519MLKEM768 (0x11EC)
+[udp] ALPN client=Some("libp2p") server=Some("libp2p")
+[udp] client saw server PeerId match: true
+[udp] server saw client PeerId match: true
+[udp] transport: QUIC v1 over UDP loopback, quinn 0.11.9, carried quinn-proto 0.11.19
+[udp] client negotiated group: X25519MLKEM768 (0x11EC)
+[udp] server negotiated group: X25519MLKEM768 (0x11EC)
+[udp] ALPN client=Some("libp2p") server=Some("libp2p")
+[udp] client saw server PeerId match: true
+[udp] server saw client PeerId match: true
+[udp] transport: QUIC v1 over UDP loopback, quinn 0.11.9, carried quinn-proto 0.11.19
+[udp] client negotiated group: X25519MLKEM768 (0x11EC)
+[udp] server negotiated group: X25519MLKEM768 (0x11EC)
+[udp] ALPN client=Some("libp2p") server=Some("libp2p")
+[udp] client saw server PeerId match: true
+[udp] server saw client PeerId match: true
+[mem] node client -> node server                     client=X25519MLKEM768 (0x11EC) server=X25519MLKEM768 (0x11EC) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=1414 server_first_flight_bytes=1759
+[mem] classical client [X25519,P256,P384] -> node    client=X25519 (0x001D) server=X25519 (0x001D) suite=TLS13_AES_256_GCM_SHA384 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=178 server_first_flight_bytes=689
+[mem] classical client [P256] -> node                client=secp256r1 (0x0017) server=secp256r1 (0x0017) suite=TLS13_AES_256_GCM_SHA384 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=207 server_first_flight_bytes=721
+[mem] classical client [P384,P256] -> node           client=secp384r1 (0x0018) server=secp384r1 (0x0018) suite=TLS13_AES_256_GCM_SHA384 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=241 server_first_flight_bytes=751
+[mem] node client -> classical server [X25519,P256,P384] client=X25519 (0x001D) server=X25519 (0x001D) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=1414 server_first_flight_bytes=658
+[mem] node client -> classical server [P256]         client=secp256r1 (0x0017) server=secp256r1 (0x0017) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(FullWithHelloRetryRequest)/Some(FullWithHelloRetryRequest) client_flights=3 client_hello_bytes=1414 server_first_flight_bytes=56
+[mem] node client -> server [P384,P256,X25519,hybrid] client=X25519MLKEM768 (0x11EC) server=X25519MLKEM768 (0x11EC) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=1414 server_first_flight_bytes=1745
+[mem] client [P384,...,hybrid] -> node server        client=secp384r1 (0x0018) server=secp384r1 (0x0018) suite=TLS13_AES_256_GCM_SHA384 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=245 server_first_flight_bytes=752
+[mem] pure MLKEM768 client -> node server            client=none server=none suite=none version=none kind=None/None client_flights=1 client_hello_bytes=1326 server_first_flight_bytes=0 ERROR=server: PeerIncompatible(NoKxGroupsInCommon)
+[mem] shared node client #1 -> node server A         client=X25519MLKEM768 (0x11EC) server=X25519MLKEM768 (0x11EC) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=1414 server_first_flight_bytes=1759
+[mem] shared node client #2 -> classical server      client=X25519 (0x001D) server=X25519 (0x001D) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=1493 server_first_flight_bytes=658
+[mem] shared node client #3 -> node server B         client=X25519MLKEM768 (0x11EC) server=X25519MLKEM768 (0x11EC) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(FullWithHelloRetryRequest)/Some(FullWithHelloRetryRequest) client_flights=3 client_hello_bytes=273 server_first_flight_bytes=56
+[mem] shared node client #4 -> node server C         client=X25519MLKEM768 (0x11EC) server=X25519MLKEM768 (0x11EC) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=1493 server_first_flight_bytes=1758
+[mem] shared node client #5 -> node server D         client=X25519MLKEM768 (0x11EC) server=X25519MLKEM768 (0x11EC) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(Full)/Some(Full) client_flights=2 client_hello_bytes=1493 server_first_flight_bytes=1758
+[mem] shared node client #6 -> node server D again   client=X25519MLKEM768 (0x11EC) server=X25519MLKEM768 (0x11EC) suite=TLS13_CHACHA20_POLY1305_SHA256 version=TLSv1_3 kind=Some(Resumed)/Some(Resumed) client_flights=2 client_hello_bytes=1493 server_first_flight_bytes=1247

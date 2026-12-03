@@ -1,0 +1,5 @@
+{"result":{"rejected":"TLS: invalid peer certificate: ApplicationVerificationFailure","sample":0},"scenario":"wrong-peer"}
+{"result":{"rejected":"TLS: invalid peer certificate: ApplicationVerificationFailure","sample":1},"scenario":"wrong-peer"}
+{"result":{"rejected":"TLS: invalid peer certificate: ApplicationVerificationFailure","sample":2},"scenario":"wrong-peer"}
+{"result":{"rejected":"TLS: invalid peer certificate: ApplicationVerificationFailure","sample":3},"scenario":"wrong-peer"}
+{"result":{"rejected":"TLS: invalid peer certificate: ApplicationVerificationFailure","sample":4},"scenario":"wrong-peer"}

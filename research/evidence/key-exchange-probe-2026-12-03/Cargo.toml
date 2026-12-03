@@ -1,0 +1,26 @@
+[package]
+name = "tnpq-kx-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Standalone: never part of the node workspace.
+[workspace]
+
+[dependencies]
+# Same versions and features the node resolves at v1.0.0 (see the node Cargo.lock, copied here as the starting lockfile).
+libp2p-identity = { version = "=0.3.0", features = ["ed25519", "rand"] }
+libp2p-tls = "=0.7.0"
+rustls = { version = "=0.23.46", default-features = false, features = ["std", "aws_lc_rs", "prefer-post-quantum", "logging", "ring", "tls12"] }
+aws-lc-rs = "=1.18.1"
+aws-lc-sys = "=0.45.0"
+rustls-webpki = "=0.103.16"
+quinn = { version = "=0.11.9", default-features = false, features = ["rustls-aws-lc-rs", "futures-io", "runtime-tokio"] }
+# `__rustls-post-quantum-test` is an empty feature in quinn-proto 0.11.19: it only exposes the
+# negotiated group in `HandshakeData`. It changes no selection logic.
+quinn-proto = { version = "=0.11.19", default-features = false, features = ["bloom", "log", "ring", "__rustls-post-quantum-test"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time"] }
+
+[patch.crates-io]
+# Byte-for-byte copy of the node's carried quinn-proto (patches/quinn-proto at v1.0.0).
+quinn-proto = { path = "../quinn-proto" }

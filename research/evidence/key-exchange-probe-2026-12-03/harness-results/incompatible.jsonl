@@ -1,0 +1,5 @@
+{"result":{"rejected":"TLS: peer is incompatible: NoKxGroupsInCommon","sample":0},"scenario":"incompatible"}
+{"result":{"rejected":"TLS: peer is incompatible: NoKxGroupsInCommon","sample":1},"scenario":"incompatible"}
+{"result":{"rejected":"TLS: peer is incompatible: NoKxGroupsInCommon","sample":2},"scenario":"incompatible"}
+{"result":{"rejected":"TLS: peer is incompatible: NoKxGroupsInCommon","sample":3},"scenario":"incompatible"}
+{"result":{"rejected":"TLS: peer is incompatible: NoKxGroupsInCommon","sample":4},"scenario":"incompatible"}
