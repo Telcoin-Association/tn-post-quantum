@@ -26,7 +26,7 @@
 
 ## Why the record holds
 
-Every consensus record contains the 256-bit hash of the one before it, and every block after genesis carries the hash of the consensus record that ordered it.
+Every consensus record contains the hash of the one before it, and every block after genesis carries the hash of the consensus record that ordered it.
 Known quantum attacks weaken these hashes only modestly, so a record nodes already hold cannot be changed without changing every later record.
 
 ## What would be at risk
@@ -34,16 +34,16 @@ Known quantum attacks weaken these hashes only modestly, so a record nodes alrea
 Validators sign with BLS12-381 and ordinary accounts with secp256k1, both elliptic-curve schemes that Ethereum also uses.
 A large enough quantum computer, or a comparable advance in mathematics, could forge both.
 An attacker could then take over or halt consensus, or move funds from any account whose public key is known, which includes every account that has signed a transaction on any chain.
-A node joining from scratch also relies on validator signatures to tell the real history from a forged one.
+A new node also relies on validator signatures to tell the real history from a forged one.
 No computer or mathematical method able to do this is publicly known today.
 Recent official statements say that discoveries not yet made public affect some cryptography in use, pose no immediate and widespread threat, and call for a faster move to post-quantum cryptography.
 This page summarises Telcoin Network's stock-take.
 
 ## How the network changes
 
-Protocol upgrades ship in node releases and switch on at a set epoch, so every node changes rules at the same boundary.
+Protocol upgrades ship in node releases and switch on at a set epoch, so every upgraded node changes rules at the same boundary.
 The Adiri testnet has switched on seven protocol changes this way.
-The mainnet genesis committee has ten validators, each admitted by governance, so replacing validator keys is a coordinated upgrade among known operators.
+The mainnet genesis committee has ten validators, and new ones need governance approval, so replacing validator keys is a coordinated upgrade among a small, known set.
 
 <div class="col-break"></div>
 
