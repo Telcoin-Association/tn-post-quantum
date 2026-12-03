@@ -85,7 +85,7 @@ Consensus orders transactions as opaque bytes, so a new account signature leaves
 
 *Missing.*
 Validators recover every transaction's ECDSA signer before voting (`crates/batch-validator/src/validator.rs:108-166`) and read the committee from a contract (`crates/tn-reth/src/env/epoch.rs:283-290`) (inventory B5).
-Nor is consensus agnostic about its own cryptography: 94 non-test Rust files name a concrete BLS type (inventory A6).
+Nor is consensus agnostic about its own cryptography: 78 to 94 non-test Rust files name a concrete BLS type, depending on whether in-file test modules count (inventory A6; feasibility A1).
 A second VM does not reach the exposure, which is in signature schemes; the real worst case is a break before migration (section 12).
 
 *Print:* "Ordering and execution are separate layers, so a new account signature changes how nodes check transactions, not the ordering protocol" (adapted from inventory B8).
@@ -122,13 +122,13 @@ Five, not seven, because a record may name a committee shrunk to seven of the te
 | **Warning**: a large quantum computer after years of visible progress | Nothing yet; later, as in Sudden | Everything, though published public keys stay on record (accounts C.11) | Demonstrations nearing the 1,200 to 1,450 logical qubits secp256k1 needs; the largest today run tens (landscape C) |
 | **Sudden**: a large quantum computer with little notice | BLS12-381 validator signatures, secp256k1 accounts, Ed25519 node identities (landscape C) | BLAKE3 and Keccak-256 hash links (landscape C); node-link sessions while ML-KEM-768 holds (inventory C.6) | Perhaps nothing public before forged transactions or a competing epoch-record chain (inventory A3) |
 | **Curve break**: a classical attack on elliptic curves | On one cryptographer's reading, 256-bit curves: P-256 (node-link certificates) and Ed25519, and by inference secp256k1; the X25519 half of the node-link key exchange too (landscape B; inferred) | Hashes; node-link sessions, which ML-KEM-768 keeps secret (inventory C.6); BLS12-381 is unknown: its signature groups have a 255-bit order, the same size class (`blst-0.3.16/blst/src/consts.c:28-31`), so plan for it holding and for it falling, which makes this Sudden (inferred) | A published attack, or an agency or vendor naming a curve |
-| **Lattice break**: ML-DSA or ML-KEM fails after migration | Post-quantum validator signatures used alone | A classical signature kept alongside, hash-based signatures, hashes (inferred) | An improved 30 November attack reaching ML-KEM and ML-DSA parameters, which reviewers expect (landscape B) |
+| **Lattice break**: ML-DSA or ML-KEM fails after migration | Post-quantum validator signatures used alone | A classical signature kept alongside, hash-based signatures, hashes (inferred) | An improvement of the 30 November attack, which reviewers expect, that reaches ML-KEM or ML-DSA parameters (landscape B) |
 
 This week's evidence (landscape B).
-The 30 November lattice papers describe an impractical quantum attack on ML-KEM and ML-DSA and do not mention elliptic curves (primary).
+The 30 November lattice papers describe an impractical quantum attack on ML-KEM and ML-DSA; their repository's summary does not mention elliptic curves, and the papers themselves were not read (primary).
 The 2 December US joint statement names no algorithm and says the advances "do not present an immediate and widespread threat" (primary).
 The NSA advisory's list covers all three of the network's signature schemes by category, but its text could not be opened and it may only restate long-standing NSA policy (secondary).
-No public attack on 256-bit curves exists; on published evidence the network is in Warning, and Curve break is a low-confidence scenario to plan for (inferred).
+No public attack on 256-bit curves was found on 3 December; on published evidence the network is in Warning, and Curve break is a low-confidence scenario to plan for (inferred).
 
 ## 5. The December 2026 strategy document, claim by claim
 
@@ -186,9 +186,9 @@ Sizes follow feasibility A2: S is under one engineer-week, M one to three.
 | 6 | No emergency plan found: no decision-maker if governance or release keys are suspect, no prepared re-key upgrade | Days lost while a forger acts | Name the group; rehearse the re-key upgrade: yes; M | feasibility B.6, B.7 |
 | 7 | Bridge contracts, verifiers and keys unknown from the repository | TEL released elsewhere for transfers that never happened | Independent verifiers, delayed administrator: no; not estimated | accounts C.7 |
 | 8 | Accounts, validators' execution keys included, are ECDSA-only | Any account that has signed is taken; a validator is pushed out and unstaked | Follow Ethereum (section 10): mostly yes; a Safe or separate delegator as stake owner: no; not estimated | accounts Parts A, B, C.4 |
-| 9 | Randomness rests on unique BLS signatures, which ML-DSA cannot replace | Prediction of the shuffle and `PREVRANDAO`, not bias | Hash chain (section 9): yes; not estimated | signatures F.3 to F.6 |
+| 9 | Randomness rests on unique BLS signatures, which ML-DSA cannot replace | Prediction of the shuffle and `PREVRANDAO`; bias too where the attacker can also make leaders miss slots, which forged certificates allow until stage 2 | Hash chain (section 9): yes; not estimated | signatures F.3 to F.6 |
 | 10 | Classical node authentication, keys derived from the BLS key | Impersonating nodes on their links | Post-quantum identities: yes; not estimated | inventory C.4, C.5 |
-| 11 | Signing not abstracted: 94 non-test files name a BLS type | Costlier signature changes | A signing interface returning both: in the first upgrade; M | inventory A6; feasibility A2 item 1 |
+| 11 | Signing not abstracted: 78 to 94 non-test files name a BLS type, depending on whether in-file test modules count | Costlier signature changes | A signing interface returning both: in the first upgrade; M | inventory A6; feasibility A1, A2 item 1 |
 | 12 | Documentation the code contradicts | Assumed protection | Correct it: no; not estimated | inventory A9, B9 |
 
 Gaps 1, 2, 8 and 10, and probably 7, open under a classical break of 256-bit curves as well as a quantum computer; gaps 4, 5 and 9 open as well if the break reaches BLS12-381 (section 4).
@@ -237,7 +237,7 @@ The research's calendar estimate, roughly two to three months for three engineer
 ## 8. Validator signature schemes
 
 Bytes, not CPU, decide where post-quantum validator signatures can go.
-Each cell gives today's BLS figure, then hybrid BLS + ML-DSA-65.
+Each cell but the last gives today's BLS figure, then hybrid BLS + ML-DSA-65; the last gives the hybrid's fit, as today's certificate fits both limits (signatures C.5).
 
 | Committee (quorum) | Signature bytes per certificate | Received per validator, KiB/s | Certificate check, ms | Hybrid within 12,000-byte gossip / 1 MiB request limit |
 |---|---|---|---|---|
@@ -248,27 +248,28 @@ Each cell gives today's BLS figure, then hybrid BLS + ML-DSA-65.
 
 Traffic counts one copy of each certificate, vote and seed signature per 350 ms round; the round time and gossip duplication were not measured, and check times carry about 30 % either way (signatures C.1 to C.5, E.2.2; gossip limit at `crates/config/src/network.rs:593-607`).
 
-Keep BLS on high-rate messages (votes, certificates, consensus results) for now, and start with low-rate trust anchors: ML-DSA-65 beside BLS on epoch records costs about 93 kB a day at ten validators (signatures Recommendation 1, 2).
+Keep BLS alone on votes and certificates for now, and add ML-DSA-65 first to epoch records and consensus results (section 7): on epoch records its signatures cost about 93 kB a day at ten validators, and a hybrid consensus result fits the gossip limit (signatures Recommendation 1, 2; feasibility A2 item 9).
+That follows feasibility A4 in moving consensus results early, where signatures Recommendation 1 groups them with votes.
 When the DAG itself needs protection, add ML-DSA-65 as a hybrid with three protocol changes: certificates gossiped without their post-quantum signatures, the archive dropping them once checked, and a size rule for vote requests; that works at 10 to 25 validators, not at 100 (signatures Recommendation 1).
 SLH-DSA-SHA2-128s, resting on a hash function alone, suits a long-lived root key; stateful hash-based keys (LMS, XMSS) must never serve validators, as a node restored from backup would reuse one-time keys (signatures Recommendation 2, 4).
 Keep the hybrid while BLS is unbroken: the BLS half costs 49 bytes a message and guards against a flaw in young ML-DSA code, the Lattice break scenario (signatures Recommendation 3).
 
-Use `aws-lc-rs`, already in the release lockfile (`Cargo.lock:1518-1520`), for its stable ML-DSA API, fastest measured verification (33 µs) and FIPS validation path, with `libcrux-ml-dsa` as the second implementation; no Falcon or stateful-scheme crate is ready (signatures E.1).
+Use `aws-lc-rs`, already in the release lockfile (`Cargo.lock:1518-1520`), for its stable ML-DSA API, fastest measured verification (33 µs, on 1.19.0) and a FIPS build option whose ML-DSA approval is not yet confirmed, with `libcrux-ml-dsa` as the second implementation; no Falcon or stateful-scheme crate is ready (signatures E.1).
 
-Ethereum, with a very large validator set, plans hash-based signatures with proof-based aggregation; ten validators can send each signature individually, at 7 to 12 % more verification work, until the gossip limit and then volume (about 61 MiB/s per validator at 100) stop it (signatures Recommendation 5, C.3, C.5, E.2.4).
+Ethereum, with a very large validator set, plans hash-based signatures with proof-based aggregation; ten validators can carry each signature individually, at about 7 % more verification work (12 % at 100), once certificates stop carrying them on gossip; volume (about 61 MiB/s per validator at 100) rules it out for large committees (signatures Recommendation 5, C.3, C.5, E.2.4).
 
 ## 9. Randomness
 
 The network's only randomness comes from validators' BLS signatures: each proposer signs the epoch, round and previous epoch record's digest in every header, and committed leaders' signatures are folded into a Keccak-256 hash chain (signatures F.1; `crates/types/src/primary/seed_chain.rs:115-124`).
-The chain seeds the committee shuffle, `PREVRANDAO` and the order within each round, all active from genesis in mainnet builds (`crates/types/src/forks.rs:283-293`).
+The chain seeds the committee shuffle, `PREVRANDAO` and the order within each round, all active from genesis in mainnet builds (`crates/types/src/forks.rs:283-293,418-428,719-730`).
 
 A leader cannot steer its contribution because a BLS signature is unique: one key and message have exactly one valid signature (`crates/types/src/primary/epoch.rs:286-288`).
 ML-DSA, SLH-DSA and FN-DSA signatures are not, so a leader could sign repeatedly and keep the most favourable result, and no verifier could tell (signatures F.3).
 
-An attacker who recovers BLS keys (Sudden) gains prediction, not bias: it knows `PREVRANDAO` before a block's transactions are fixed, so it can win contracts that bet on it, and it could steer the shuffle only by also making leaders miss slots near an epoch's end (signatures F.4).
+An attacker who recovers BLS keys (Sudden) gains prediction, not bias: it knows `PREVRANDAO` before a block's transactions are fixed, so it can win contracts that bet on it, and it could steer the shuffle only by also making leaders miss slots near an epoch's end, which forged certificates let it do until votes and certificates are hybrid (signatures F.4; feasibility A4).
 
 Recommended: a per-validator hash chain, committed in advance, each header revealing its round's value in place of the signature; first beside the BLS signature, then alone once BLS is retired (signatures F.5, F.6).
-It rests on hashes alone, keeps today's bias exactly, and takes 32 bytes a header instead of 48.
+It rests on hashes alone, keeps today's bias exactly, and takes 32 bytes a header beside today's 48 during the transition, then 32 instead of 48 once BLS is retired (signatures F.5).
 The first cryptography upgrade can leave the seed as it is (feasibility A2 item 10).
 
 Seven design questions remain open, chiefly where the commitment lives so that a node syncing from epoch records can reach it (signatures F.6).
