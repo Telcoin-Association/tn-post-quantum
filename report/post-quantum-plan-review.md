@@ -18,7 +18,7 @@ Mainnet v1.0.0, as released, chains its records with 256-bit hashes, which a qua
 Mainnet builds cannot yet schedule a network upgrade, new nodes have no trusted checkpoint, and mainnet block production was not observed for this review.
 On published evidence the network is in the Warning scenario; a classical break of 256-bit curves is a scenario to plan for, not an established fact (section 4).
 
-The public plan's direction holds: hybrid BLS and ML-DSA-65 validator signatures by network upgrade, and accounts that follow Ethereum, the strategy's "independently of Ethereum's upgrade schedule" being narrowed in section 5 (sections 8, 10).
+The direction holds: validators add post-quantum signatures beside BLS by network upgrade, as hybrid BLS and ML-DSA-65 in the strategy's proposal, and accounts follow Ethereum, as the one-pager says, the strategy's "independently of Ethereum's upgrade schedule" being narrowed in section 5 (sections 8, 10).
 Two premises fail.
 The strategy's chance to start "at genesis" has passed, so history before the upgrade must be frozen by hash under the first post-quantum-signed epoch record (feasibility A3).
 This review began from the working assumption that registering post-quantum keys needs a new precompile or a registry code swap; it needs neither, because a separate contract can take them now (feasibility B.3).
@@ -85,7 +85,7 @@ Consensus orders transactions as opaque bytes, so a new account signature leaves
 
 *Missing.*
 Validators recover every transaction's ECDSA signer before voting (`crates/batch-validator/src/validator.rs:108-166`) and read the committee from a contract (`crates/tn-reth/src/env/epoch.rs:283-290`) (inventory B5).
-Nor is consensus agnostic about its own cryptography: 78 to 94 non-test Rust files name a concrete BLS type, depending on whether in-file test modules count (inventory A6; feasibility A1).
+Nor is consensus agnostic about its own cryptography: 78 to 94 non-test Rust files name a concrete BLS type, depending on how in-file test modules and supporting paths are counted (inventory A6; feasibility A1).
 A second VM does not reach the exposure, which is in signature schemes; the real worst case is a break before migration (section 12).
 
 *Print:* "Ordering and execution are separate layers, so a new account signature changes how nodes check transactions, not the ordering protocol" (adapted from inventory B8).
@@ -178,7 +178,7 @@ Sizes follow feasibility A2: S is under one engineer-week, M one to three.
 
 | # | Gap | What it allows | Fix: upgrade needed; size | Evidence |
 |---|---|---|---|---|
-| 1 | Governance multisig: three of seven owners, most likely secp256k1 keys, no delay or guard, the same owners as twenty other Safes | Three forged owner signatures reach the multisig's 99,914,983,000 TEL and, with the twenty Safes, 99,999,983,000 in all, plus minting, fee income and the choice of validators | Delay guard, timelock vault, separate owners: no (moving mint and fee income: yes); not estimated | accounts C.1 to C.3 |
+| 1 | Governance multisig: three of seven owners, most likely secp256k1 keys, no delay or guard, the same owners as twenty other Safes | Three forged owner signatures reach the multisig's 99,914,983,000 TEL and, through the twenty Safes and ownership of the registry, 99,999,983,000 in all, plus minting, fee income and the choice of validators | Delay guard, timelock vault, separate owners: no (moving mint and fee income: yes); not estimated | accounts C.1 to C.3 |
 | 2 | Release signing: Ed25519, threshold one | One forged signature, plus a way to deliver files, puts chosen code on every updating validator | Two signatures, one post-quantum: no; not estimated | accounts C.9 |
 | 3 | Mainnet builds compile no fork comparison, so cannot yet schedule an upgrade; a node on the wrong schedule is caught only when it diverges | Every fix that needs an upgrade waits for gate machinery never run on mainnet; in an emergency, only code already in the binary can be armed quickly | Mainnet fork gate, shipped dormant: no (arming it is the upgrade); S; emergency code likewise (section 7) | inventory B4; feasibility A2 item 0; `crates/types/src/forks.rs:244-248,940-955` |
 | 4 | New nodes trust BLS-signed epoch records to genesis, with no trusted checkpoint; consensus results need 4 of 10 | Five recovered keys of any past committee of ten certify a false epoch record, because a record may shrink its committee to seven, whose quorum is five | Trusted checkpoint: no, M (post-upgrade sizing); then hybrid records and pinned keys: yes, with a quorum rule designed for them: counting against the record's own committee keeps the five-key weakness, while counting against the committee handed over stalls the record chain once governance ejections leave too few signers, which is why the code tolerates the shrink | inventory A3; feasibility A3; `crates/types/src/primary/epoch.rs:85-111,118-162` |
@@ -188,7 +188,7 @@ Sizes follow feasibility A2: S is under one engineer-week, M one to three.
 | 8 | Accounts, validators' execution keys included, are ECDSA-only | Any account that has signed is taken; a validator is pushed out and unstaked | Follow Ethereum (section 10): mostly yes; a Safe or separate delegator as stake owner: no; not estimated | accounts Parts A, B, C.4 |
 | 9 | Randomness rests on unique BLS signatures, which ML-DSA cannot replace | Prediction of the shuffle and `PREVRANDAO`; bias too where the attacker can also make leaders miss slots, which forged certificates allow until stage 2 | Hash chain (section 9): yes; not estimated | signatures F.3 to F.6 |
 | 10 | Classical node authentication, keys derived from the BLS key | Impersonating nodes on their links | Post-quantum identities: yes; not estimated | inventory C.4, C.5 |
-| 11 | Signing not abstracted: 78 to 94 non-test files name a BLS type, depending on whether in-file test modules count | Costlier signature changes | A signing interface returning both: in the first upgrade; M | inventory A6; feasibility A1, A2 item 1 |
+| 11 | Signing not abstracted: 78 to 94 non-test files name a BLS type, depending on the counting method (section 2) | Costlier signature changes | A signing interface returning both: in the first upgrade; M | inventory A6; feasibility A1, A2 item 1 |
 | 12 | Documentation the code contradicts | Assumed protection | Correct it: no; not estimated | inventory A9, B9 |
 
 Gaps 1, 2, 8 and 10, and probably 7, open under a classical break of 256-bit curves as well as a quantum computer; gaps 4, 5 and 9 open as well if the break reaches BLS12-381 (section 4).
@@ -268,7 +268,8 @@ The chain seeds the committee shuffle, `PREVRANDAO` and the order within each ro
 A leader cannot steer its contribution because a BLS signature is unique: one key and message have exactly one valid signature (`crates/types/src/primary/epoch.rs:286-288`).
 ML-DSA, SLH-DSA and FN-DSA signatures are not, so a leader could sign repeatedly and keep the most favourable result, and no verifier could tell (signatures F.3).
 
-An attacker who recovers BLS keys (Sudden) gains prediction, not bias: it knows `PREVRANDAO` before a block's transactions are fixed, so it can win contracts that bet on it, and it could steer the shuffle only by also making leaders miss slots near an epoch's end, which forged certificates let it do until votes and certificates are hybrid (signatures F.4; feasibility A4).
+An attacker who recovers BLS keys (Sudden) gains prediction from the keys alone: it knows `PREVRANDAO` before a block's transactions are fixed, so it can win contracts that bet on it (signatures F.4).
+Bias takes more, namely making leaders miss slots near an epoch's end to steer the shuffle, which forged certificates let it do until votes and certificates are hybrid (signatures F.4; feasibility A4).
 
 Recommended: a per-validator hash chain, committed in advance, each header revealing its round's value in place of the signature; first beside the BLS signature, then alone once BLS is retired (signatures F.5, F.6).
 It rests on hashes alone, keeps today's bias exactly, and takes 32 bytes a header beside today's 48 during the transition, then 32 instead of 48 once BLS is retired (signatures F.5).
@@ -282,7 +283,7 @@ Every ordinary account is controlled by one secp256k1 ECDSA key, and every trans
 Mainnet accepts only legacy, EIP-2930 and EIP-1559 transactions, refusing EIP-7702 with no security reason recorded (`crates/tn-reth/src/txn_pool.rs:326-338`; accounts A5, A10).
 
 **What works today, with no upgrade.**
-A smart account can check a post-quantum signature in Solidity through the ERC-4337 EntryPoints in genesis, from about 142,000 gas (a limited-use hash-based scheme) to 8.1 million, and 1.2 million or more for any ML-DSA verifier, under the 30-million per-transaction ceiling (accounts A19, A24, B path 1).
+A smart account can check a post-quantum signature in Solidity through the ERC-4337 EntryPoints in genesis, from about 142,000 gas (a limited-use hash-based scheme) to 8.1 million, and about 1.2 million or more for a NIST ML-DSA verifier (about 0.85 million for a non-NIST variant), under the 30-million per-transaction ceiling (accounts A19, A24, B path 1; landscape D.3).
 But every verifier is unaudited, shared bundler rules drop validation at or above 500,000 gas, which every ML-DSA verifier found exceeds, and holders must move to a new address.
 
 **What following Ethereum means.**
