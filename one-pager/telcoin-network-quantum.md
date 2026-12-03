@@ -58,7 +58,8 @@ The mainnet genesis committee has ten validators, each admitted by governance, s
 ## For holders
 
 You do not need to do anything now.
-Be wary of anyone urging a "quantum migration" of your TEL: real changes will be announced through official Telcoin channels, and nobody will ever need your recovery phrase.
+When post-quantum accounts arrive, moving to one will probably need a step from you, and it will be announced through official Telcoin channels.
+Be wary of anyone urging a "quantum migration" of your TEL: no genuine change will ever ask you to share your recovery phrase.
 
 ## For operators
 
