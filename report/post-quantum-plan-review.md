@@ -43,7 +43,7 @@ Decisions needed, with this report's recommendation:
    Yes.
    Owner: to be named.
 6. **First upgrade.** Hybrid epoch records and consensus results first, or everything at once?
-   Records and results first, armed only when all ten keys are registered and checked.
+   Records and results first, armed only when every eligible validator's key is registered and checked, with keyed-first committee selection in the arming release.
    Owner: to be named.
 7. **Emergency authority.** Name who decides, and how operators are reached, if governance or release keys are suspect?
    Yes, now, with a rehearsed re-key upgrade shipped dormant.
@@ -182,7 +182,7 @@ Sizes follow feasibility A2: S is under one engineer-week, M one to three.
 | 2 | Release signing: Ed25519, threshold one | One forged signature, plus a way to deliver files, puts chosen code on every updating validator | Two signatures, one post-quantum: no; not estimated | accounts C.9 |
 | 3 | Mainnet builds compile no fork comparison, so cannot yet schedule an upgrade; a node on the wrong schedule is caught only when it diverges | Every fix that needs an upgrade must first add gate machinery never run on mainnet, and in an emergency only code already in the binary can be armed quickly | Mainnet fork gate, shipped dormant: no (arming it is the upgrade); S; emergency code dormant behind its own gate, so arming changes only constants and data | inventory B4; feasibility A2 item 0; `crates/types/src/forks.rs:244-248,940-955` |
 | 4 | New nodes trust BLS-signed epoch records to genesis, with no trusted checkpoint; consensus results need 4 of 10 | Five recovered keys of any past committee of ten certify a false epoch record, because a record may shrink its committee to seven, whose quorum is five | Trusted checkpoint: no, M (post-upgrade sizing); then hybrid records and pinned keys: yes, with no quorum counted against a committee the record itself declares | inventory A3; feasibility A3; `crates/types/src/primary/epoch.rs:85-111,145-162` |
-| 5 | No post-quantum validator keys; a key changes only by exit and a second stake | Recovered BLS keys sign live votes: halt, equivocate, shape ordering | Register keys: no, 7 to 14 engineer-weeks; sign with them: yes | feasibility B.2, B.3, B.7 |
+| 5 | No post-quantum validator keys; a key changes only by exit and a second stake | Recovered BLS keys sign live votes: halt, equivocate, shape ordering | Register keys: no, about 2 to 6 engineer-weeks; nodes reading and signing with them: yes, within the first upgrade (section 7, step 4) | feasibility B.2, B.3, B.7 |
 | 6 | No emergency plan found: no decision-maker if governance or release keys are suspect, no prepared re-key upgrade | Days lost while a forger acts | Name the group; rehearse the re-key upgrade: yes; M | feasibility B.6, B.7 |
 | 7 | Bridge contracts, verifiers and keys unknown from the repository | TEL released elsewhere for transfers that never happened | Independent verifiers, delayed administrator: no; not estimated | accounts C.7 |
 | 8 | Accounts, validators' execution keys included, are ECDSA-only | Any account that has signed is taken; a validator is pushed out and unstaked | Follow Ethereum (section 10): mostly yes; a Safe or separate delegator as stake owner: no; not estimated | accounts Parts A, B, C.4 |
@@ -205,21 +205,26 @@ Sizes come from the research; none includes an external audit or a testnet rehea
    Not estimated; a faulty guard can lock the Safe.
 3. **Add a post-quantum release signature**, an ML-DSA-65 + Ed25519 composite from Sequoia `sq` 1.4 or SLH-DSA, beside the Ed25519 one, and require two signatures (accounts C.9; landscape F).
    Not estimated; enforcing it needs a new script release (section 11).
-4. **Register validator post-quantum keys:** deploy the separate key contract by ordinary transaction, and have all ten validators register ML-DSA-65 keys, authorised by their address and a BLS cross-signature, with nodes checking the ML-DSA proof off chain (feasibility B.3).
-   About 7 to 14 engineer-weeks with the node read path and activation gate, plus a small contract audit (feasibility B.7); depends on the library choice (section 8).
+4. **Register validator post-quantum keys:** deploy the separate key contract by ordinary transaction, and have every eligible validator register an ML-DSA-65 key, authorised by its address and a BLS cross-signature, with nodes checking the ML-DSA proof off chain (feasibility B.3).
+   Genesis validators register from their Safes, whose owners are the governance owners, so this follows step 2 (accounts C.2).
+   The contract and `keytool` are M each, about 2 to 6 engineer-weeks plus about one auditor-week, with no upgrade; the node read path (L) and keyed-first selection (S to M), 3.5 to 11 more, ship with the first upgrade and overlap its items 6 and 7 (feasibility A2, B.7).
+   The research's own total, "roughly 7 to 14", does not follow from its table, which sums to 5.5 to 17 on its own scale (feasibility B.7); all of it depends on the library choice (section 8).
 5. **Ship a trusted checkpoint:** each release pins a recent epoch-record digest, also published elsewhere, so a forger needs keys of a committee after the pin, not of any past one (inferred from feasibility A3).
    M in its post-upgrade form (feasibility A3 item 13); depends on step 3, because the release joins the chain of trust.
 6. **Prepare for emergencies:** write, rehearse and ship dormant the re-key upgrade (feasibility B.6, M) and the account-freeze specification (accounts B path 6, not estimated), and confirm the bridge's configuration (accounts C.7).
 7. **Correct the documentation** (inventory A9, B9) and agree the update triggers in section 13.
 
-**The first cryptography upgrade**, stage 1 in feasibility A4, is 13.5 to 24 engineer-weeks of node work, roughly two to three months for three engineers, excluding the contract side, audit and rehearsal; it depends on steps 3 and 4 (feasibility A5).
+**The first cryptography upgrade**, stage 1 in feasibility A4, is 13.5 to 24 engineer-weeks of node work, excluding the contract side, library evaluation, audit and rehearsal; it depends on steps 3 and 4 (feasibility A5).
+The research's calendar estimate, roughly two to three months for three engineers, is its own inference with no derivation shown; even division gives 4.5 to 8 weeks (feasibility A5).
 
 1. **Mainnet fork gate** (S), shipped dormant in the next ordinary release, so that the machinery is written, tested and in production on mainnet, where it has never run (this report's judgement).
    It is not by itself an emergency path: fork points are compile-time constants, so emergency code must already be in the binary, dormant behind its own gate, for arming to be a change of constants and data (`crates/types/src/forks.rs:940-955`).
    An upgrade is armed at least 8 epochs (two days) ahead, and every node must run the armed build before the epoch preceding it closes; a node on the wrong schedule is caught only when it diverges (feasibility A2).
 2. **Hybrid epoch records and consensus results**, the result threshold raised to 7 of 10, with the registered keys pinned as a snapshot in the arming release (feasibility A3, A4).
-   This protects history from the upgrade epoch on, not live votes.
-3. **Activation rule:** registration closes at least three epochs before activation, because each committee is chosen three epochs ahead; the arming release waits until all ten keys are registered and checked; BLS-only votes are never accepted afterwards (feasibility B.5).
+   This protects all history up to the latest hybrid-signed record, earlier history included by hash, but not live votes.
+3. **Activation rule:** registration closes before the arming release is cut, at least 8 epochs before activation, which also meets the three-epoch committee lead (feasibility B.5).
+   The arming release waits until every eligible validator's key is registered and checked, and carries keyed-first committee selection; lowering the committee size for a missing key must be scheduled earlier than any governance delay (decision 1; feasibility B.5).
+   After activation, epoch votes and consensus-result signatures count only with a valid ML-DSA signature; DAG votes follow from stage 2 (feasibility A4, B.5).
 4. **External audit** of the library wrapping, the anchoring rules, the pinned values and the contract, then **a testnet rehearsal** with the upgrade armed (feasibility A5); not estimated.
 
 **Accounts** follow the order in section 10; its one step ahead of Ethereum, a verification precompile after native benchmarks, is M plus audit (feasibility B.7).
@@ -327,7 +332,7 @@ Seven preconditions are missing on mainnet as released:
 **Warning.**
 Before: P1 to P5, the key contract open for registration, and the first cryptography upgrade built and shipped dormant (section 7).
 First day: set a key-registration deadline that falls before the arming release is cut, which is at least 8 epochs before activation; the three-epoch committee lead is then met as well (feasibility A2, B.5).
-First week: once all ten keys are registered and checked, cut the arming release with the key snapshot pinned and a post-quantum release signature (feasibility A3, B.5; accounts C.9).
+First week: once every eligible validator's key is registered and checked, cut the arming release with the key snapshot pinned and a post-quantum release signature (feasibility A3, B.5; accounts C.9).
 Who decides: the project lead, through the normal release process.
 
 **Sudden.**
