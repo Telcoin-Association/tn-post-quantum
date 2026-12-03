@@ -16,7 +16,7 @@ version: "1.0"
 date: December 2026
 author: Telcoin Association
 description: >-
-  Which cryptography protects each part of Telcoin Network mainnet v1.0.0, which
+  Which cryptography protects each main part of Telcoin Network mainnet v1.0.0, which
   parts a large quantum computer could threaten, and how the network plans to change.
 contact: devs@telcoin.org
 lang: en-GB

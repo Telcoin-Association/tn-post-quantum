@@ -36,7 +36,7 @@ A large enough quantum computer, or a comparable advance in mathematics, could f
 An attacker could then take over or halt consensus, or move funds from any account whose public key is known, which includes every account that has signed a transaction on any chain.
 A new node also relies on validator signatures to tell the real history from a forged one.
 No computer or mathematical method able to do this is publicly known today.
-Recent official statements say that discoveries not yet made public affect some cryptography in use, pose no immediate and widespread threat, and call for a faster move to post-quantum cryptography.
+Recent official statements say that discoveries not made public affect some cryptography in use, pose no immediate and widespread threat, and call for a faster move to post-quantum cryptography.
 This page summarises Telcoin Network's stock-take.
 
 ## How the network changes
@@ -60,7 +60,7 @@ The mainnet genesis committee has ten validators, and new ones need governance a
 
 You do not need to do anything now.
 When post-quantum accounts arrive, moving to one will probably need a step from you, and it will be announced through official Telcoin channels.
-Be wary of anyone urging a "quantum migration" of your TEL: no genuine change will ever ask you to share your recovery phrase.
+Be wary of anyone else urging a "quantum migration" of your TEL: no genuine change will ever ask you to share your recovery phrase.
 
 ## For operators
 
