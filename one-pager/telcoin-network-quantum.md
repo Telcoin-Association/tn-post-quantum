@@ -13,7 +13,7 @@
 | Ledger record | 256-bit hashes (BLAKE3, Keccak-256) | Weakened only modestly by known quantum attacks | No change planned |
 | Validator votes | BLS12-381 signatures | Forgeable by a large quantum computer | Post-quantum signatures, by network upgrade |
 | Randomness | Hashes of validator signatures | Predictable if validator keys are broken | Redesign to follow the validator upgrade |
-| Accounts | secp256k1 signatures, as on Ethereum | Forgeable once an account's public key is visible on chain | Ethereum's post-quantum account standards |
+| Accounts | secp256k1 signatures, as on Ethereum | Forgeable once an account's public key is known | Ethereum's post-quantum account standards |
 | Keys on disk | AES-256, keyed by a passphrase | Not meaningfully weakened | No change needed |
 | Node links | Hybrid key exchange (X25519 with ML-KEM-768) | Session secrecy covered; identity checks still classical | Post-quantum identity checks to follow |
 
@@ -33,7 +33,7 @@ Known quantum attacks weaken these hashes only modestly, so a record nodes alrea
 
 Validators sign with BLS12-381 and ordinary accounts with secp256k1, both elliptic-curve schemes that Ethereum also uses.
 A large enough quantum computer, or a comparable advance in mathematics, could forge both.
-An attacker could then disrupt the network, or move funds from any account whose public key is visible on chain, which includes every account that has sent a transaction.
+An attacker could then take over or halt consensus, or move funds from any account whose public key is known, which includes every account that has signed a transaction on any chain.
 A node joining from scratch also relies on validator signatures to tell the real history from a forged one.
 No computer or mathematical method able to do this is publicly known today.
 Recent official statements say that discoveries not yet made public affect some cryptography in use, pose no immediate and widespread threat, and call for a faster move to post-quantum cryptography.
