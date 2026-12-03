@@ -18,10 +18,10 @@ Mainnet v1.0.0, as released, chains its records with 256-bit hashes, which a qua
 Mainnet builds cannot yet schedule a network upgrade, new nodes have no trusted checkpoint, and mainnet block production was not observed for this review.
 On published evidence the network is in the Warning scenario; a classical break of 256-bit curves is a scenario to plan for, not an established fact (section 4).
 
-The plan's direction holds: hybrid BLS and ML-DSA-65 validator signatures by network upgrade, and accounts that follow Ethereum (sections 5, 8, 10).
-Two planning assumptions were wrong.
-The chance to start "at genesis" has passed, so history before the upgrade must be frozen by hash under the first post-quantum-signed epoch record (feasibility A3).
-Validators need neither a new precompile nor a registry code swap to register post-quantum keys: a separate contract can take them now (feasibility B.3).
+The public plan's direction holds: hybrid BLS and ML-DSA-65 validator signatures by network upgrade, and accounts that follow Ethereum, the strategy's "independently of Ethereum's upgrade schedule" being narrowed in section 5 (sections 8, 10).
+Two premises fail.
+The strategy's chance to start "at genesis" has passed, so history before the upgrade must be frozen by hash under the first post-quantum-signed epoch record (feasibility A3).
+This review began from the working assumption that registering post-quantum keys needs a new precompile or a registry code swap; it needs neither, because a separate contract can take them now (feasibility B.3).
 The largest exposures are the governance multisig and release signing, which a classical curve break would also open and which can be hardened without any network upgrade (section 6).
 Telcoin should lead there, on validator keys, on the trust anchor for new nodes and on the emergency plan, and follow Ethereum on account and transaction formats.
 
@@ -74,7 +74,7 @@ Accounts use secp256k1 ECDSA and Ethereum's address derivation unchanged (invent
 
 *Missing.*
 It covers accounts only; validator and node cryptography is Telcoin's own (inventory Part A, C.5).
-Following Ethereum takes network upgrades, which mainnet builds cannot yet schedule; every node refuses EIP-7702 and blob transactions at three checks plus two optional screens, not the project plan's "four explicit gates" (inventory B2, B4, B9).
+Following Ethereum takes network upgrades, which mainnet builds cannot yet schedule; every node refuses EIP-7702 and blob transactions at three checks, and two optional edge screens can refuse them earlier (inventory B2, B4, B9).
 
 *Print:* "Ordinary accounts are controlled by secp256k1 signatures, exactly as on Ethereum" (inventory B8), then the commitment to follow Ethereum, without "ensure".
 
