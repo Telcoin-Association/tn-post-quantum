@@ -46,7 +46,7 @@ Decisions needed, with this report's recommendation:
    Records and results first, armed only when every eligible validator's key is registered and checked, with keyed-first committee selection in the arming release.
    Owner: to be named.
 7. **Emergency authority.** Name who decides, and how operators are reached, if governance or release keys are suspect?
-   Yes, now, with a rehearsed re-key upgrade shipped dormant.
+   Yes, now; the rehearsed re-key upgrade and the account freeze ship dormant once a release carries the fork gate (decision 3).
    Owner: to be named.
 8. **Accounts and wording.** Follow Ethereum on accounts, with ERC-4337 pilots now, and adopt section 13's claims and triggers?
    Yes.
@@ -211,7 +211,8 @@ Sizes come from the research; none includes an external audit or a testnet rehea
    The research's own total, "roughly 7 to 14", does not follow from its table, which sums to 5.5 to 17 on its own scale (feasibility B.7); all of it depends on the library choice (section 8).
 5. **Ship a trusted checkpoint:** each release pins a recent epoch-record digest, also published elsewhere, so a forger needs keys of a committee after the pin, not of any past one (inferred from feasibility A3).
    M in its post-upgrade form (feasibility A3 item 13); depends on step 3, because the release joins the chain of trust.
-6. **Prepare for emergencies:** write, rehearse and ship dormant the re-key upgrade (feasibility B.6, M) and the account-freeze specification (accounts B path 6, not estimated), and confirm the bridge's configuration (accounts C.7).
+6. **Prepare for emergencies:** write and rehearse the re-key upgrade (feasibility B.6, M) and the account-freeze build (accounts B path 6, not estimated), and confirm the bridge's configuration (accounts C.7).
+   Both ship dormant only once a release carries the fork gate, and a post-quantum re-key also needs stage 1's key handling (section 12, Sudden).
 7. **Correct the documentation** (inventory A9, B9) and agree the update triggers in section 13.
 
 **The first cryptography upgrade**, stage 1 in feasibility A4, is 13.5 to 24 engineer-weeks of node work, excluding the contract side, library evaluation, audit and rehearsal; it depends on steps 3 and 4 (feasibility A5).
@@ -329,7 +330,7 @@ Seven preconditions are missing on mainnet as released:
 - **P4**, a delay on the governance multisig (gap 1; accounts C.1);
 - **P5**, a decision-maker and a way to reach operators if governance and release keys are suspect, not found in anything read (gap 6; feasibility B.6);
 - **P6**, registered post-quantum validator keys and a replacement runbook, of which a sketch exists (gap 5; feasibility B.5, B.6);
-- **P7**, an account-freeze build, specified and rehearsed (gap 8; section 7, step 6; accounts B path 6).
+- **P7**, an account-freeze build, specified, rehearsed and shipped dormant (gap 8; section 7, step 6; accounts B path 6).
 
 **Warning.**
 Before: P1 to P5, the key contract open for registration, and the first cryptography upgrade built and shipped dormant (section 7).
@@ -343,7 +344,7 @@ Before: all of P1 to P7, and stage 1 built and shipped dormant; without them not
 Even with them, a week can protect records, consensus results and accounts, but not live consensus: votes and certificates stay forgeable, so the chain can be halted or its ordering shaped, until stage 2 (6 to 13 engineer-weeks) is live (feasibility A4, A5).
 First day: operators start no new node from peers and install nothing whose digest is unconfirmed out of band; running nodes keep their records (inventory A3; accounts C.9).
 With P4, forged governance transactions wait in public, and at worst both sides block each other, which buys time for the upgrade (accounts C.1).
-First week: an upgrade that writes new post-quantum keys from an out-of-band table (feasibility B.6), and the P7 freeze; both need P1.
+First week: arm stage 1 with its key snapshot taken from an out-of-band table, since on-chain registration can itself be forged once addresses and BLS keys break (feasibility A3, B.6), and arm the P7 freeze; both need P1.
 The freeze stops every transaction, governance and post-quantum smart accounts included, until a non-ECDSA transaction type exists, because every accepted type is ECDSA-signed (`crates/types/src/lib.rs:86-88`; accounts A5, A11).
 It limits theft but cannot be timed to precede it, since theft may be the first sign, and nothing found supports reverting committed blocks (accounts B path 6).
 Who decides: nobody is named, and the deciding keys are themselves in doubt.
