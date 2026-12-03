@@ -59,6 +59,7 @@ Each is corrected or annotated where it stands, and the report follows the corre
 | `hybrid-feasibility.md`, A5 | Stage 1 is "two to three months" for three engineers | No derivation is given; even division gives 4.5 to 8 weeks. Annotated in place. |
 | `hybrid-feasibility.md`, B.5 | "Never accept BLS-only votes after A" | True for epoch votes and consensus-result signatures at stage 1; DAG votes stay BLS-only until stage 2. Annotated in place. |
 | `hybrid-feasibility.md`, B.5 | Activation at least three epoch boundaries after the release | The eight-epoch arming lead is the binding one (see the table above). Annotated in place. |
+| `hybrid-feasibility.md`, A2 items 4 and 8 | A hybrid record's post-quantum committee must equal the one the previous record handed over | That closes the five-key weakness but gives up the tolerance the code keeps on purpose for governance ejections (`crates/types/src/primary/epoch.rs:118-144`): an ejection takes effect at once, so three leave seven members who must all sign, and four leave no record that can be certified. The quorum rule for hybrid records is an open design question. Not annotated in place. |
 
 No research file says whether BLS12-381 would survive a classical break of 256-bit curves.
 Its signature groups have a 255-bit order, the same size class, so the report treats this as unknown and plans for both cases.
