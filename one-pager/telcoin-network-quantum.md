@@ -3,7 +3,7 @@
 <div class="wide">
 
 > [!NOTE]
-> This page covers Telcoin Network as released in mainnet v1.0.0: what protects each part, what a large quantum computer or other advance in code-breaking would put at risk, and how it will change.
+> This page covers Telcoin Network as released in mainnet v1.0.0: what protects each main part, what a large quantum computer or other advance in code-breaking would put at risk, and how it will change.
 > It gives no dates and will be updated.
 
 ## What protects what
@@ -36,7 +36,8 @@ A large enough quantum computer, or a comparable advance in mathematics, could f
 An attacker could then disrupt the network, or move funds from any account whose public key is visible on chain, which includes every account that has sent a transaction.
 A node joining from scratch also relies on validator signatures to tell the real history from a forged one.
 No computer or mathematical method able to do this is publicly known today.
-Governments and standards bodies are nonetheless asking organisations to take stock of the cryptography they depend on and to plan its replacement; this page is that stock-take for Telcoin Network.
+Recent official statements say that discoveries not yet made public affect some cryptography in use, pose no immediate and widespread threat, and call for a faster move to post-quantum cryptography.
+This page summarises Telcoin Network's stock-take.
 
 ## How the network changes
 
