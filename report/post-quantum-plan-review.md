@@ -31,7 +31,7 @@ Decisions needed, with this report's recommendation:
    Yes, after a testnet trial.
    Owner: to be named.
 2. **Release signing.** Publish a second, post-quantum signature with every release now, require it once a script release can verify it, and confirm which keys the scripts should trust?
-   Yes; GnuPG, which the scripts run, cannot check it.
+   Yes.
    Owner: to be named.
 3. **Fork gate.** Ship the mainnet fork-gate machinery, dormant, in the next ordinary release?
    Yes: it puts machinery that has never run on mainnet into production; an emergency path also needs the emergency code shipped dormant behind its own gate (decision 7).
@@ -94,7 +94,7 @@ A second VM does not reach the exposure, which is in signature schemes; the real
 
 ## 3. What protects what today
 
-The table condenses inventory A1, B1 and C.1 for the network as released in v1.0.0; EVM state, chained with Keccak-256 (`crates/tn-reth/src/evm/block.rs:2151-2153`), only weakens.
+The table condenses inventory A1, B1 and C.1 for the network as released in v1.0.0; EVM state, chained with Keccak-256 (`crates/tn-reth/src/evm/block.rs:2148-2153`; inventory B1), only weakens.
 *Breaks* means a forgery or a recovered secret key; *weakens*, a smaller margin that still holds.
 The classical column assumes the advance reaches that row's curve (section 4).
 
@@ -107,7 +107,7 @@ The classical column assumes the advance reaches that row's curve (section 4).
 | Randomness (shuffle, `PREVRANDAO`, ordering) | Hash of seed signatures | Keccak-256 over BLS12-381 | breaks (predictable) | breaks | `crates/types/src/primary/seed_chain.rs:115-124` |
 | Transactions and accounts | Signer recovered before voting | secp256k1 ECDSA | breaks once an account signs | breaks once signed | `crates/batch-validator/src/validator.rs:351-374` |
 | Registry validator keys | Never replaced | BLS12-381 | breaks | breaks | `tn-contracts/src/consensus/ConsensusRegistry.sol:1161` |
-| Governance multisig (sole minter; holds 99,914,983,000 TEL) | 3 of 7 owners | secp256k1 ECDSA | breaks | breaks | `chain-configs/mainnet/genesis.yaml:34-35` |
+| Governance multisig (sole minter; holds 99,914,983,000 TEL) | 3 of 7 owners | secp256k1 ECDSA, most likely | breaks once three owners have signed | breaks once signed | `chain-configs/mainnet/genesis.yaml:34-35` |
 | Node-link secrecy | TLS 1.3 key exchange | X25519MLKEM768 | none known (v1.0.0 peers) | none known | `rustls-0.23.46/src/crypto/aws_lc_rs/mod.rs:254-262` |
 | Node-link identity | Certificate, identity, records, gossip | P-256, Ed25519, BLS12-381 | breaks | breaks | `crates/config/src/keys.rs:603-609` |
 
@@ -159,7 +159,7 @@ Its section 7 priority table:
 | Quantum-resistant smart account standard (P1, Medium) | Follow: ERC-4337 pilots now, production after an audited verifier (section 10) |
 | PQ treasury and stablecoin administration (P1, Medium) | Sooner: the governance multisig ranks first by consequence (section 6) |
 | Hybrid validator communications (P1, Medium–high) | Key exchange done; peer identity later (inventory C.3; feasibility A2 item 11) |
-| Efficient PQ signature aggregation (P2, High) | Not needed at 10 to 25 validators once the transport changes; individual signatures stop working by 100 (section 8) |
+| Efficient PQ signature aggregation (P2, High) | As for "no need to wait for aggregation" above (section 8) |
 | Native PQ transaction types (P2, High) | Follow Ethereum (section 10) |
 | Ecosystem and bridge migration (P2, High) | Bridge settings can be hardened now (accounts C.7) |
 
@@ -178,9 +178,9 @@ Sizes follow feasibility A2: S is under one engineer-week, M one to three.
 
 | # | Gap | What it allows | Fix: upgrade needed; size | Evidence |
 |---|---|---|---|---|
-| 1 | Governance multisig: three of seven secp256k1 owners, no delay or guard, the same owners as twenty other Safes | Three forged owner signatures reach 99,999,983,000 TEL, minting, fee income and the choice of validators | Delay guard, timelock vault, separate owners: no (moving mint and fee income: yes); not estimated | accounts C.1 to C.3 |
+| 1 | Governance multisig: three of seven owners, most likely secp256k1 keys, no delay or guard, the same owners as twenty other Safes | Three forged owner signatures reach the multisig's 99,914,983,000 TEL and, with the twenty Safes, 99,999,983,000 in all, plus minting, fee income and the choice of validators | Delay guard, timelock vault, separate owners: no (moving mint and fee income: yes); not estimated | accounts C.1 to C.3 |
 | 2 | Release signing: Ed25519, threshold one | One forged signature, plus a way to deliver files, puts chosen code on every updating validator | Two signatures, one post-quantum: no; not estimated | accounts C.9 |
-| 3 | Mainnet builds compile no fork comparison, so cannot yet schedule an upgrade; a node on the wrong schedule is caught only when it diverges | Every fix that needs an upgrade must first add gate machinery never run on mainnet, and in an emergency only code already in the binary can be armed quickly | Mainnet fork gate, shipped dormant: no (arming it is the upgrade); S; emergency code dormant behind its own gate, so arming changes only constants and data | inventory B4; feasibility A2 item 0; `crates/types/src/forks.rs:244-248,940-955` |
+| 3 | Mainnet builds compile no fork comparison, so cannot yet schedule an upgrade; a node on the wrong schedule is caught only when it diverges | Every fix that needs an upgrade waits for gate machinery never run on mainnet; in an emergency, only code already in the binary can be armed quickly | Mainnet fork gate, shipped dormant: no (arming it is the upgrade); S; emergency code likewise (section 7) | inventory B4; feasibility A2 item 0; `crates/types/src/forks.rs:244-248,940-955` |
 | 4 | New nodes trust BLS-signed epoch records to genesis, with no trusted checkpoint; consensus results need 4 of 10 | Five recovered keys of any past committee of ten certify a false epoch record, because a record may shrink its committee to seven, whose quorum is five | Trusted checkpoint: no, M (post-upgrade sizing); then hybrid records and pinned keys: yes, with no quorum counted against a committee the record itself declares | inventory A3; feasibility A3; `crates/types/src/primary/epoch.rs:85-111,145-162` |
 | 5 | No post-quantum validator keys; a key changes only by exit and a second stake | Recovered BLS keys sign live votes: halt, equivocate, shape ordering | Register keys: no, about 2 to 6 engineer-weeks; nodes reading and signing with them: yes, within the first upgrade (section 7, step 4) | feasibility B.2, B.3, B.7 |
 | 6 | No emergency plan found: no decision-maker if governance or release keys are suspect, no prepared re-key upgrade | Days lost while a forger acts | Name the group; rehearse the re-key upgrade: yes; M | feasibility B.6, B.7 |
@@ -231,7 +231,7 @@ The research's calendar estimate, roughly two to three months for three engineer
 
 **Later.**
 
-1. **Hybrid votes and certificates** (stage 2: 6 to 13 engineer-weeks) once load tests settle certificate transport; workable at 10 to 25 validators, not 100 (section 8).
+1. **Hybrid votes and certificates** (stage 2: 6 to 13 engineer-weeks) once load tests settle certificate transport (section 8).
 2. **Not estimated:** the randomness hash chain, which the first upgrade can leave out (section 9; feasibility A2 item 10); post-quantum node identities (feasibility A2 item 11); moving mint authority and fee income (accounts C.1); and retiring BLS only after the seed is replaced, and not while it is unbroken (feasibility A5; signatures Recommendation 3).
 
 ## 8. Validator signature schemes
@@ -276,10 +276,11 @@ Seven design questions remain open, chiefly where the commitment lives so that a
 
 ## 10. Accounts
 
-Every account is controlled by a secp256k1 ECDSA key, and mainnet accepts only legacy, EIP-2930 and EIP-1559 transactions, refusing EIP-7702 with no security reason recorded (`crates/tn-reth/src/txn_pool.rs:326-338`; accounts A5, A10).
+Every ordinary account is controlled by one secp256k1 ECDSA key, and every transaction, a bundler's included, carries an ECDSA signature (accounts A11).
+Mainnet accepts only legacy, EIP-2930 and EIP-1559 transactions, refusing EIP-7702 with no security reason recorded (`crates/tn-reth/src/txn_pool.rs:326-338`; accounts A5, A10).
 
 **What works today, with no upgrade.**
-A smart account can check a post-quantum signature in Solidity through the ERC-4337 EntryPoints in genesis, for 94,000 to 8.1 million gas, under the 30-million per-transaction ceiling (accounts A19, A24, B path 1).
+A smart account can check a post-quantum signature in Solidity through the ERC-4337 EntryPoints in genesis, from about 142,000 gas (a limited-use hash-based scheme) to 8.1 million, and 1.2 million or more for any ML-DSA verifier, under the 30-million per-transaction ceiling (accounts A19, A24, B path 1).
 But every verifier is unaudited, shared bundler rules drop validation at or above 500,000 gas, which every ML-DSA verifier found exceeds, and holders must move to a new address.
 
 **What following Ethereum means.**
@@ -299,7 +300,7 @@ Its December 2029 target is firm only until a January 2027 review (landscape D.1
 Delegation keeps the address and adds code, but the original key can still send transactions, re-delegate and sign for contracts that use `ecrecover`, so it protects only together with key deactivation and an `ecrecover` change (accounts B path 3).
 
 **Emergency recovery.**
-The freeze-and-prove-seed idea is a 2024 research post, not an EIP; here the freeze must come before theft, since nothing read supports reverting blocks, and keys not derived from a seed cannot be saved (landscape D.3; accounts B path 6).
+The freeze-and-prove-seed idea is a 2024 research post, not an EIP; here a freeze can only limit theft, since nothing read supports reverting blocks, and keys not derived from a seed cannot be saved by that method (landscape D.3; accounts B path 6).
 
 ## 11. Privileged keys and outside dependencies
 
@@ -309,14 +310,14 @@ Outside consensus, the keys that matter most, in order of consequence, are the g
 
 **Release signing** accepts one good signature from an Ed25519 OpenPGP key (`docs/src/maintainers/releasing.md:326`; accounts C.9).
 The allowlist at the commit v1.0.0 pins documents two maintainer keys, but the deployment scripts' keyring holds three, unchanged from `scripts-v2.2.0` to their main branch on 3 December 2026 (`6fc25e1`); whether the allowlist has changed since is not verified, so the maintainers should confirm which keys are meant to be trusted.
-Post-quantum OpenPGP signatures need new keys: Sequoia's `sq` 1.4 can make them, but GnuPG, which the scripts run, cannot verify them, so one can be published now and enforced only later (landscape F; accounts C.9).
+Post-quantum OpenPGP signatures need new keys, which Sequoia's `sq` 1.4 can make and GnuPG, which the scripts run, cannot verify (section 7, step 3; landscape F; accounts C.9).
 
 **The bridge** appears in the repository only as two code-less genesis accounts of 5,000 TEL each, named as the LayerZero bridge's (`chain-configs/mainnet/accounts.yaml:6-11`); its contracts, keys, verifiers and locked TEL are unknown here, and a loss on the other chain cannot be undone by an upgrade of this one (accounts C.7).
 
 **Harvest now, forge later.**
 Public keys recorded today become forgery material once private keys can be computed (accounts C.11).
 The release keys, the validators' BLS keys and any key that has signed anything published are already exposed.
-Governance owner keys were not exposed at genesis, but each multisig action publishes at least three.
+Governance owner keys had signed nothing on this chain at genesis, and whether they have signed elsewhere is not known; each multisig action publishes at least three (accounts C.1, C.11).
 
 ## 12. Playbooks for the four scenarios
 
@@ -366,22 +367,22 @@ Who decides: the normal release process, signed with the hash-based key.
 
 ## 13. What may be claimed, and when to update the one-pager
 
-The strategy's ladder (strategy section 8) starts from "hybrid consensus from genesis", now passed, and four of its five rungs say "quantum-resistant", a word the public page avoids.
+The strategy's ladder (strategy section 8) has five rungs, one of them "hybrid consensus from genesis", now passed, and four say "quantum-resistant", a word the public page avoids.
 
 | Stage reached on mainnet | Defensible | Not defensible, and why |
 |---|---|---|
 | Today | "Not yet post-quantum"; hybrid key exchange on node links, but "node authentication remains classical" (inventory C.6) | "Supports quantum-resistant accounts": every verifier is unaudited (landscape D.3) |
 | Post-quantum keys registered | "Every validator has registered a post-quantum key" | That validators sign with them |
-| Hybrid epoch records live | "Records up to the latest post-quantum-signed one cannot be rewritten by forging today's signatures" | "Post-quantum consensus": live votes stay BLS-only and forgeable (feasibility A4) |
+| Hybrid epoch records live | "Records up to the latest post-quantum-signed one cannot be rewritten by forging today's signatures", once P3 is enforced, since a release carries the anchor (feasibility A3) | "Post-quantum consensus": live votes stay BLS-only and forgeable (feasibility A4) |
 | Hybrid votes and certificates live | "Validators sign every vote with both BLS and a post-quantum scheme" | "Fully post-quantum": randomness and node identities stay classical (feasibility A4) |
-| Post-quantum accounts available | "Accounts can opt in to post-quantum signatures" | "Accounts are post-quantum": ECDSA accounts remain |
-| ECDSA retired | "Validator and account signatures are post-quantum" | A whole-network claim while outside dependencies stay vulnerable (strategy section 8; accounts C) |
+| Audited post-quantum accounts available | "New accounts can use audited post-quantum signatures" | "Accounts are post-quantum": existing addresses stay controlled by their ECDSA keys until key deactivation exists (section 10) |
+| ECDSA retired | "Validator votes and account signatures are post-quantum", with seed signatures too only once the hash chain replaces them (section 9) | A whole-network claim while outside dependencies stay vulnerable (strategy section 8; accounts C) |
 
 Update the one-pager when:
 - a stage above is reached on mainnet;
 - the first mainnet upgrade switches on (inventory B8);
 - a primary source says what the 2 December disclosures concern, or a public curve attack appears (landscape B);
 - the lattice attack moves towards ML-DSA parameters, once validators use ML-DSA (landscape B);
-- Ethereum schedules a post-quantum account EIP into a fork, or its January 2027 review moves its 2029 target (landscape D.1, D.2).
+- Ethereum schedules a post-quantum signature precompile, key deactivation or an `ecrecover` change into a fork, Hegotá gets a mainnet date, or the January 2027 review moves the 2029 target (landscape D.1, D.2).
 
 Careful wording names the component, where it is live and what it leaves out, as Hedera does of its account keys: "Neither is quantum-resistant"; QRL's "secure against current and emerging cryptographic threats" claims more than any scheme can (landscape E).
