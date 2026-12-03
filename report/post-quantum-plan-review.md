@@ -102,7 +102,7 @@ The classical column assumes the advance reaches that row's curve (section 4).
 |---|---|---|---|---|---|
 | Consensus record chain | Each digest covers its parent | BLAKE3-256 | weakens | none known | `crates/types/src/primary/block.rs:67-80` |
 | Votes and certificates | 7 of 10 votes aggregated | BLS12-381 | breaks | breaks | `crates/types/src/primary/certificate.rs:225-292` |
-| Epoch records (a new node's trust) | 7 of its committee | BLS12-381 | breaks | breaks | `crates/storage/src/epoch_records.rs:401-417` |
+| Epoch records (a new node's trust) | 7 of 10, or 5 of a committee the record shrinks to 7 | BLS12-381 | breaks | breaks | `crates/storage/src/epoch_records.rs:401-417`; `crates/types/src/primary/epoch.rs:85-111,145-162` |
 | Consensus results (tip for non-voters) | 4 of 10 signers | BLS12-381 | breaks | breaks | `crates/consensus/primary/src/network/handler.rs:706-771` |
 | Randomness (shuffle, `PREVRANDAO`, ordering) | Hash of seed signatures | Keccak-256 over BLS12-381 | breaks (predictable) | breaks | `crates/types/src/primary/seed_chain.rs:115-124` |
 | Transactions and accounts | Signer recovered before voting | secp256k1 ECDSA | breaks once an account signs | breaks once signed | `crates/batch-validator/src/validator.rs:351-374` |
@@ -112,7 +112,8 @@ The classical column assumes the advance reaches that row's curve (section 4).
 | Node-link identity | Certificate, identity, records, gossip | P-256, Ed25519, BLS12-381 | breaks | breaks | `crates/config/src/keys.rs:603-609` |
 
 Every *breaks* is a signature or a public key; hashes and symmetric encryption only weaken (landscape C; inventory A1).
-One BLS key per validator signs votes, epoch records, consensus results and seeds, and yields the node's network identity (inventory A7, C.5); four such keys move the tip that non-voting nodes follow, and seven of any one committee certify a false history that a node syncing from genesis would accept (inventory A1, A3).
+One BLS key per validator signs votes, epoch records, consensus results and seeds, and yields the node's network identity (inventory A7, C.5); four such keys move the tip that non-voting nodes follow, and five of any one ten-member committee certify a false epoch record, and so a false history, that a node syncing from genesis would accept (inventory A1, A3).
+Five, not seven, because a record may name a committee shrunk to seven of the ten handed over, and its quorum is counted against that smaller committee (`crates/types/src/primary/epoch.rs:85-111,145-162`); the 7-of-10 quorum for ordinary certificates is unaffected.
 
 ## 4. What "the day it arrives" could mean: four scenarios
 
@@ -174,7 +175,7 @@ Sizes follow feasibility A2: S is under one engineer-week, M one to three.
 | 1 | Governance multisig: three of seven secp256k1 owners, no delay or guard, the same owners as twenty other Safes | Three forged owner signatures reach 99,999,983,000 TEL, minting, fee income and the choice of validators | Delay guard, timelock vault, separate owners: no (moving mint and fee income: yes); not estimated | accounts C.1 to C.3 |
 | 2 | Release signing: Ed25519, threshold one | One forged signature, plus a way to deliver files, puts chosen code on every updating validator | Two signatures, one post-quantum: no; not estimated | accounts C.9 |
 | 3 | Mainnet builds cannot schedule an upgrade, and nothing detects a node on the wrong schedule | No fix that needs an upgrade can ship, even in an emergency | Mainnet fork gate, shipped dormant: arming it is the upgrade; S | inventory B4; feasibility A2 item 0 |
-| 4 | New nodes trust BLS-signed epoch records to genesis, with no trusted checkpoint; consensus results need 4 of 10 | Seven recovered keys of any past committee certify a false history | Trusted checkpoint: no, M (post-upgrade sizing); then hybrid records and pinned keys: yes | inventory A3; feasibility A3 |
+| 4 | New nodes trust BLS-signed epoch records to genesis, with no trusted checkpoint; consensus results need 4 of 10 | Five recovered keys of any past committee of ten certify a false epoch record, because a record may shrink its committee to seven, whose quorum is five | Trusted checkpoint: no, M (post-upgrade sizing); then hybrid records and pinned keys: yes, with no quorum counted against a committee the record itself declares | inventory A3; feasibility A3; `crates/types/src/primary/epoch.rs:85-111,145-162` |
 | 5 | No post-quantum validator keys; a key changes only by exit and a second stake | Recovered BLS keys sign live votes: halt, equivocate, shape ordering | Register keys: no, 7 to 14 engineer-weeks; sign with them: yes | feasibility B.2, B.3, B.7 |
 | 6 | No emergency plan found: no decision-maker if governance or release keys are suspect, no prepared re-key upgrade | Days lost while a forger acts | Name the group; rehearse the re-key upgrade: yes; M | feasibility B.6, B.7 |
 | 7 | Bridge contracts, verifiers and keys unknown from the repository | TEL released elsewhere for transfers that never happened | Independent verifiers, delayed administrator: no; not estimated | accounts C.7 |
