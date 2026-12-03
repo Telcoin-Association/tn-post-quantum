@@ -45,7 +45,23 @@ The report follows the right-hand column.
 | Whether a post-quantum smart account can use EIP-7702 delegation | `landscape-2026-12.md`, Part D: yes, on any EVM chain | `accounts-and-dependencies.md`, Part A: this network refuses EIP-7702 transactions | The accounts file, for this network. |
 | Whether Sequoia can make OpenPGP post-quantum signatures | `accounts-and-dependencies.md`, Part C: not verified | `landscape-2026-12.md`, Part F: `sq` 1.4.0 can, from the primary source | The landscape file. |
 | Whether the node's transport negotiates the hybrid key exchange | `validator-signatures.md`, D.3: not checked there | `crypto-inventory.md`, C.3: confirmed by a run on the v1.0.0 library versions | The inventory. |
-| Lead time for an upgrade | `hybrid-feasibility.md`, A2 and A5: arm at least eight epochs ahead | `hybrid-feasibility.md`, B.5: key registration closes at least three epochs before activation | Both hold; they are separate rules. The first is how far ahead the release that sets the epoch must be out. The second is there so that the committee chosen for the activation epoch can be checked against the registered keys. |
+| Lead time for an upgrade | `hybrid-feasibility.md`, A2 and A5: arm at least eight epochs ahead | `hybrid-feasibility.md`, B.5: key registration closes at least three epochs before activation | Both rules exist, but the eight-epoch one binds. The arming release is cut only after registration closes and must be out at least eight epochs before activation, so the three-epoch committee lead is then met automatically. |
+
+## Corrections found when the report was fact-checked
+
+Three independent checks of the report against the code found these errors in the research files.
+Each is corrected or annotated where it stands, and the report follows the corrected reading.
+
+| File and section | It said | What the code or the arithmetic shows |
+|---|---|---|
+| `crypto-inventory.md`, A1 table and A3 | Seven recovered keys of a ten-member committee certify a false epoch record | Five do. A record may name a committee shrunk to seven of the expected ten, and the quorum is counted against the record's own committee (`crates/types/src/primary/epoch.rs:85-111`, `epoch.rs:145-162`). Corrected in place. |
+| `hybrid-feasibility.md`, B.7 | The least risky registration path is "roughly 7 to 14" engineer-weeks | Its own table sums to 6 to 17, and only 2 to 6 of that needs no network upgrade; the rest ships with the first upgrade and overlaps stage 1. Annotated in place. |
+| `hybrid-feasibility.md`, A5 | Stage 1 is "two to three months" for three engineers | No derivation is given; even division gives 4.5 to 8 weeks. Annotated in place. |
+| `hybrid-feasibility.md`, B.5 | "Never accept BLS-only votes after A" | True for epoch votes and consensus-result signatures at stage 1; DAG votes stay BLS-only until stage 2. Annotated in place. |
+| `hybrid-feasibility.md`, B.5 | Activation at least three epoch boundaries after the release | The eight-epoch arming lead is the binding one (see the table above). Annotated in place. |
+
+No research file says whether BLS12-381 would survive a classical break of 256-bit curves.
+Its signature groups have a 255-bit order, the same size class, so the report treats this as unknown and plans for both cases.
 
 ## Corrections to the planning notes
 

@@ -486,6 +486,7 @@ Ranges convert the scale as S = 0.5 to 1 engineer-week, M = 1 to 3, L = 3 to 8, 
 
 Not included: Part B (registry, proof of possession, rotation, and any on-chain ML-DSA verification), the external audit, a testnet rehearsal of the fork, library evaluation beyond wrapping one, and any protocol redesign that item 9's load tests may force at committee 50.
 With three engineers, stage 1 is roughly two to three months of calendar time before audit and rehearsal, plus the documented lead of at least 8 epochs between arming and the fork (`forks.rs:941-944`) (inferred).
+Correction from the report's fact-check: this calendar figure has no derivation here; dividing 13.5 to 24 engineer-weeks evenly among three engineers gives 4.5 to 8 weeks, so read "two to three months" as an allowance for the critical path below, not as arithmetic.
 
 ### Critical path (stage 1)
 
@@ -891,9 +892,11 @@ Combine the deadline with a release gate and keep exclusion as a fallback.
 1. Open registration through the separate contract (route 4) before the hybrid release exists.
 2. Cut the release that arms A only once all ten keys are registered and every node-side check passes on the live data.
    A should sit at least three epoch boundaries after the release reaches the fleet, which at six-hour epochs is a matter of days, not weeks.
+   Correction from the report's fact-check: the binding lead is the eight epochs between arming and activation that the fork rules ask for (`crates/types/src/forks.rs:941-955`; A2 and A5), which is longer than the three-epoch committee lead; registration therefore closes before the arming release is cut, at least eight epochs before A.
 3. Build the exclusion path into the same release, for validators who join later or lose their key: keyed validators first, keyless ones only to fill a shortfall.
    Pair it with a governance runbook that lowers `nextCommitteeSize`, never below seven, and treat more than three missing keys as a reason to postpone A with a new release rather than activate.
 4. Never accept BLS-only votes after A.
+   Correction from the report's fact-check: under the staging Part A recommends (A4), this rule applies at stage 1 to epoch votes and consensus-result signatures only; DAG votes and certificates stay BLS-only by design until stage 2, so applying it to every vote at A would reject them all.
 
 ## B.6 Rotation and recovery
 
@@ -963,6 +966,8 @@ These are judgements from the code read for this part, not measurements (inferre
 | Emergency re-key fork, prepared and rehearsed in advance | M | Direct state writes at a boundary, out-of-band key collection, peer-file regeneration. |
 
 The least risky path (route 4, `keytool`, the node read path and the activation gate) comes to about M + M + L + M, roughly 7 to 14 engineer-weeks plus one small contract audit.
+Correction from the report's fact-check: on this document's own scale (S under 1, M 1 to 3, L 3 to 8) the four rows sum to 6 to 17 engineer-weeks, or 5.5 to 17 with the activation gate at S as its row allows, so "7 to 14" does not follow from the table.
+Only the contract and `keytool` rows (2 to 6 engineer-weeks) need no network upgrade; the node read path and keyed-first selection (3.5 to 11) ship with the first upgrade and overlap items 6 and 7 of Part A, which stage 1's 13.5 to 24 already counts.
 That excludes the hybrid certificate and epoch-certificate work, which other parts of this document size.
 Choosing routes 1 or 2 instead adds the XL swap and a full registry audit, and route 1 adds the precompile.
 
