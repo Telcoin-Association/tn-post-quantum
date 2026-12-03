@@ -1,0 +1,19 @@
+signed vote/certificate message (bcs IntentMessage<Digest>): 36 bytes
+bcs byte string of 32 bytes -> 33 bytes on the wire (+1)
+bcs byte string of 48 bytes -> 49 bytes on the wire (+1)
+bcs byte string of 96 bytes -> 97 bytes on the wire (+1)
+bcs byte string of 666 bytes -> 668 bytes on the wire (+2)
+bcs byte string of 897 bytes -> 899 bytes on the wire (+2)
+bcs byte string of 1312 bytes -> 1314 bytes on the wire (+2)
+bcs byte string of 1952 bytes -> 1954 bytes on the wire (+2)
+bcs byte string of 2420 bytes -> 2422 bytes on the wire (+2)
+bcs byte string of 3309 bytes -> 3311 bytes on the wire (+2)
+bcs byte string of 4627 bytes -> 4629 bytes on the wire (+2)
+bcs byte string of 7856 bytes -> 7858 bytes on the wire (+2)
+bcs byte string of 17088 bytes -> 17091 bytes on the wire (+3)
+
+| n | q | bitmap raw (signers 0..q) | bitmap on wire | bitmap raw (spread signers) | on wire |
+| 10 | 7 | 30 | 31 | 30 | 31 |
+| 25 | 17 | 50 | 51 | 50 | 51 |
+| 50 | 34 | 84 | 85 | 84 | 85 |
+| 100 | 67 | 150 | 152 | 150 | 152 |

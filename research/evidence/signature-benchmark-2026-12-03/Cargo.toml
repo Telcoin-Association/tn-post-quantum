@@ -1,0 +1,28 @@
+[package]
+name = "pq-sig-bench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+blst = "=0.3.16"
+ml-dsa = "=0.1.2"
+fips204 = "=0.5.0"
+libcrux-ml-dsa = { version = "=0.0.12", features = ["simd256"] }
+aws-lc-rs = "=1.19.0"
+fn-dsa = "=0.4.0"
+fips205 = "=0.5.0"
+rand = "0.8"
+rand_core = "0.6"
+libc = "0.2"
+roaring = "=0.10.12"
+bcs = "=0.1.6"
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false

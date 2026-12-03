@@ -1,0 +1,25 @@
+ 11:49:37 up 55 days, 13:14,  2 users,  load average: 2.42, 2.78, 2.33
+run4 unpinned bls
+message length: 35 bytes
+
+Timing rows: | scheme | library | op | iters | wall median us | wall p95 us | cpu median us | cpu p95 us |
+Size rows:   | scheme | library | public key B | signature B | secret key B (as stored by the library) |
+
+| BLS12-381 min-sig | blst 0.3.16 | keygen | 2000 | 148.5 | 158.6 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | sign | 2000 | 118.5 | 120.4 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | verify (sig+pk checks) | 2000 | 645.6 | 856.8 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | decode 48-byte signature | 2000 | 10.0 | 10.1 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | 96 | 48 | 32 |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate 7 signatures | 1000 | 244.3 | 260.0 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate_verify q=7 (node's call) | 1000 | 1004.6 | 1230.7 | 3649.9 | 4480.6 |
+| BLS12-381 min-sig | blst 0.3.16 | fast_aggregate_verify q=7 (contrast) | 1000 | 613.5 | 808.8 | 846.5 | 1268.6 |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate 17 signatures | 1000 | 594.3 | 926.7 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate_verify q=17 (node's call) | 1000 | 1683.3 | 2103.4 | 10856.4 | 13270.1 |
+| BLS12-381 min-sig | blst 0.3.16 | fast_aggregate_verify q=17 (contrast) | 1000 | 692.7 | 967.9 | 965.8 | 1369.8 |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate 34 signatures | 1000 | 1168.0 | 1256.7 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate_verify q=34 (node's call) | 500 | 5175.8 | 11325.5 | 49812.1 | 104036.8 |
+| BLS12-381 min-sig | blst 0.3.16 | fast_aggregate_verify q=34 (contrast) | 500 | 737.1 | 938.6 | 1004.0 | 1365.2 |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate 67 signatures | 1000 | 2339.8 | 2448.6 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate_verify q=67 (node's call) | 500 | 3720.8 | 4144.3 | 41425.1 | 45417.2 |
+| BLS12-381 min-sig | blst 0.3.16 | fast_aggregate_verify q=67 (contrast) | 500 | 682.1 | 953.0 | 915.0 | 1354.7 |
+ 11:49:54 up 55 days, 13:14,  2 users,  load average: 2.55, 2.79, 2.34

@@ -1,0 +1,97 @@
+ 11:46:59 up 55 days, 13:11,  2 users,  load average: 2.35, 2.81, 2.24
+run3 pinned: taskset -c 6
+message length: 35 bytes
+
+Timing rows: | scheme | library | op | iters | wall median us | wall p95 us | cpu median us | cpu p95 us |
+Size rows:   | scheme | library | public key B | signature B | secret key B (as stored by the library) |
+
+| BLS12-381 min-sig | blst 0.3.16 | keygen | 2000 | 151.9 | 188.6 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | sign | 2000 | 119.0 | 125.0 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | verify (sig+pk checks) | 2000 | 951.4 | 5154.2 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | decode 48-byte signature | 2000 | 22.0 | 23.0 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | 96 | 48 | 32 |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate 7 signatures | 1000 | 371.9 | 643.6 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate_verify q=7 (node's call) | 1000 | 2222.9 | 2564.8 | 2223.2 | 2565.7 |
+| BLS12-381 min-sig | blst 0.3.16 | fast_aggregate_verify q=7 (contrast) | 1000 | 815.0 | 881.9 | 815.3 | 882.0 |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate 17 signatures | 1000 | 584.4 | 635.6 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate_verify q=17 (node's call) | 1000 | 5003.9 | 8326.2 | 5004.3 | 8327.2 |
+| BLS12-381 min-sig | blst 0.3.16 | fast_aggregate_verify q=17 (contrast) | 1000 | 907.8 | 5163.5 | 908.2 | 5166.1 |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate 34 signatures | 1000 | 1477.7 | 2995.5 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate_verify q=34 (node's call) | 500 | 8947.7 | 14541.8 | 8941.8 | 14543.0 |
+| BLS12-381 min-sig | blst 0.3.16 | fast_aggregate_verify q=34 (contrast) | 500 | 867.5 | 953.2 | 867.9 | 953.8 |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate 67 signatures | 1000 | 2385.9 | 3083.4 | - | - |
+| BLS12-381 min-sig | blst 0.3.16 | aggregate_verify q=67 (node's call) | 500 | 17142.1 | 45537.2 | 17140.7 | 45528.6 |
+| BLS12-381 min-sig | blst 0.3.16 | fast_aggregate_verify q=67 (contrast) | 500 | 883.1 | 931.1 | 883.4 | 931.5 |
+| ML-DSA-44 | ml-dsa 0.1.2 | keygen | 1000 | 159.8 | 190.6 | - | - |
+| ML-DSA-44 | ml-dsa 0.1.2 | sign (deterministic, fresh digest per call) | 2000 | 352.3 | 1283.7 | - | - |
+| ML-DSA-44 | ml-dsa 0.1.2 | verify | 2000 | 58.9 | 61.8 | - | - |
+| ML-DSA-44 | ml-dsa 0.1.2 | 1312 | 2420 | 32 |
+| ML-DSA-65 | ml-dsa 0.1.2 | keygen | 1000 | 262.2 | 304.6 | - | - |
+| ML-DSA-65 | ml-dsa 0.1.2 | sign (deterministic, fresh digest per call) | 2000 | 767.6 | 4927.6 | - | - |
+| ML-DSA-65 | ml-dsa 0.1.2 | verify | 2000 | 330.8 | 692.6 | - | - |
+| ML-DSA-65 | ml-dsa 0.1.2 | 1952 | 3309 | 32 |
+| ML-DSA-87 | ml-dsa 0.1.2 | keygen | 1000 | 676.9 | 920.7 | - | - |
+| ML-DSA-87 | ml-dsa 0.1.2 | sign (deterministic, fresh digest per call) | 2000 | 706.0 | 2342.4 | - | - |
+| ML-DSA-87 | ml-dsa 0.1.2 | verify | 2000 | 123.0 | 125.4 | - | - |
+| ML-DSA-87 | ml-dsa 0.1.2 | 2592 | 4627 | 32 |
+| ML-DSA-44 | fips204 0.5.0 | keygen | 1000 | 104.5 | 107.0 | - | - |
+| ML-DSA-44 | fips204 0.5.0 | sign (hedged, fresh digest per call) | 2000 | 226.3 | 727.3 | - | - |
+| ML-DSA-44 | fips204 0.5.0 | verify | 2000 | 73.9 | 76.1 | - | - |
+| ML-DSA-44 | fips204 0.5.0 | 1312 | 2420 | 2560 |
+| ML-DSA-65 | fips204 0.5.0 | keygen | 1000 | 175.5 | 180.9 | - | - |
+| ML-DSA-65 | fips204 0.5.0 | sign (hedged, fresh digest per call) | 2000 | 395.8 | 1131.7 | - | - |
+| ML-DSA-65 | fips204 0.5.0 | verify | 2000 | 121.5 | 124.0 | - | - |
+| ML-DSA-65 | fips204 0.5.0 | 1952 | 3309 | 4032 |
+| ML-DSA-87 | fips204 0.5.0 | keygen | 1000 | 273.4 | 320.7 | - | - |
+| ML-DSA-87 | fips204 0.5.0 | sign (hedged, fresh digest per call) | 2000 | 486.4 | 1271.0 | - | - |
+| ML-DSA-87 | fips204 0.5.0 | verify | 2000 | 208.4 | 239.9 | - | - |
+| ML-DSA-87 | fips204 0.5.0 | 2592 | 4627 | 4896 |
+| ML-DSA-44 | libcrux-ml-dsa 0.0.12 (simd256) | keygen | 1000 | 29.2 | 30.0 | - | - |
+| ML-DSA-44 | libcrux-ml-dsa 0.0.12 (simd256) | sign (hedged, fresh digest per call) | 2000 | 65.5 | 190.9 | - | - |
+| ML-DSA-44 | libcrux-ml-dsa 0.0.12 (simd256) | verify | 2000 | 31.6 | 32.5 | - | - |
+| ML-DSA-44 | libcrux-ml-dsa 0.0.12 (simd256) | 1312 | 2420 | 2560 |
+| ML-DSA-65 | libcrux-ml-dsa 0.0.12 (simd256) | keygen | 1000 | 53.0 | 55.1 | - | - |
+| ML-DSA-65 | libcrux-ml-dsa 0.0.12 (simd256) | sign (hedged, fresh digest per call) | 2000 | 114.6 | 305.1 | - | - |
+| ML-DSA-65 | libcrux-ml-dsa 0.0.12 (simd256) | verify | 2000 | 52.0 | 57.7 | - | - |
+| ML-DSA-65 | libcrux-ml-dsa 0.0.12 (simd256) | 1952 | 3309 | 4032 |
+| ML-DSA-87 | libcrux-ml-dsa 0.0.12 (simd256) | keygen | 1000 | 84.7 | 87.7 | - | - |
+| ML-DSA-87 | libcrux-ml-dsa 0.0.12 (simd256) | sign (hedged, fresh digest per call) | 2000 | 154.2 | 365.2 | - | - |
+| ML-DSA-87 | libcrux-ml-dsa 0.0.12 (simd256) | verify | 2000 | 85.6 | 88.1 | - | - |
+| ML-DSA-87 | libcrux-ml-dsa 0.0.12 (simd256) | 2592 | 4627 | 4896 |
+| ML-DSA-44 | aws-lc-rs 1.19.0 | keygen | 1000 | 26.3 | 27.9 | - | - |
+| ML-DSA-44 | aws-lc-rs 1.19.0 | sign (hedged, fresh digest per call) | 2000 | 65.4 | 194.0 | - | - |
+| ML-DSA-44 | aws-lc-rs 1.19.0 | verify (parsed key) | 2000 | 20.3 | 20.8 | - | - |
+| ML-DSA-44 | aws-lc-rs 1.19.0 | 1312 | 2420 | 32 |
+| ML-DSA-65 | aws-lc-rs 1.19.0 | keygen | 1000 | 42.4 | 45.4 | - | - |
+| ML-DSA-65 | aws-lc-rs 1.19.0 | sign (hedged, fresh digest per call) | 2000 | 97.1 | 279.3 | - | - |
+| ML-DSA-65 | aws-lc-rs 1.19.0 | verify (parsed key) | 2000 | 33.2 | 33.8 | - | - |
+| ML-DSA-65 | aws-lc-rs 1.19.0 | 1952 | 3309 | 32 |
+| ML-DSA-87 | aws-lc-rs 1.19.0 | keygen | 1000 | 62.2 | 90.8 | - | - |
+| ML-DSA-87 | aws-lc-rs 1.19.0 | sign (hedged, fresh digest per call) | 2000 | 125.4 | 317.7 | - | - |
+| ML-DSA-87 | aws-lc-rs 1.19.0 | verify (parsed key) | 2000 | 50.9 | 52.8 | - | - |
+| ML-DSA-87 | aws-lc-rs 1.19.0 | 2592 | 4627 | 32 |
+| Falcon-512 | fn-dsa 0.4.0 | keygen | 200 | 1771.6 | 3169.0 | - | - |
+| Falcon-512 | fn-dsa 0.4.0 | sign (fresh digest per call) | 2000 | 187.4 | 225.5 | - | - |
+| Falcon-512 | fn-dsa 0.4.0 | verify | 2000 | 9.7 | 9.8 | - | - |
+| Falcon-512 | fn-dsa 0.4.0 | 897 | 666 | 1345 |
+| Falcon-1024 | fn-dsa 0.4.0 | keygen | 50 | 8908.8 | 25123.4 | - | - |
+| Falcon-1024 | fn-dsa 0.4.0 | sign (fresh digest per call) | 2000 | 544.2 | 582.2 | - | - |
+| Falcon-1024 | fn-dsa 0.4.0 | verify | 2000 | 27.8 | 31.7 | - | - |
+| Falcon-1024 | fn-dsa 0.4.0 | 1793 | 1280 | 2369 |
+| SLH-DSA-SHA2-128s | fips205 0.5.0 | keygen | 20 | 137170.2 | 138653.1 | - | - |
+| SLH-DSA-SHA2-128s | fips205 0.5.0 | sign (hedged) | 20 | 1045368.7 | 1466570.3 | - | - |
+| SLH-DSA-SHA2-128s | fips205 0.5.0 | verify | 500 | 1078.5 | 1151.6 | - | - |
+| SLH-DSA-SHA2-128s | fips205 0.5.0 | 32 | 7856 | 64 |
+| SLH-DSA-SHAKE-128s | fips205 0.5.0 | keygen | 20 | 216262.3 | 219672.9 | - | - |
+| SLH-DSA-SHAKE-128s | fips205 0.5.0 | sign (hedged) | 20 | 1654122.2 | 2193356.5 | - | - |
+| SLH-DSA-SHAKE-128s | fips205 0.5.0 | verify | 500 | 1499.7 | 1596.2 | - | - |
+| SLH-DSA-SHAKE-128s | fips205 0.5.0 | 32 | 7856 | 64 |
+| SLH-DSA-SHA2-128f | fips205 0.5.0 | keygen | 200 | 2102.9 | 2239.9 | - | - |
+| SLH-DSA-SHA2-128f | fips205 0.5.0 | sign (hedged) | 100 | 50990.5 | 103253.6 | - | - |
+| SLH-DSA-SHA2-128f | fips205 0.5.0 | verify | 500 | 2832.1 | 3003.0 | - | - |
+| SLH-DSA-SHA2-128f | fips205 0.5.0 | 32 | 17088 | 64 |
+| SLH-DSA-SHAKE-128f | fips205 0.5.0 | keygen | 200 | 3340.1 | 3535.5 | - | - |
+| SLH-DSA-SHAKE-128f | fips205 0.5.0 | sign (hedged) | 100 | 80060.7 | 117152.4 | - | - |
+| SLH-DSA-SHAKE-128f | fips205 0.5.0 | verify | 500 | 4591.5 | 4870.4 | - | - |
+| SLH-DSA-SHAKE-128f | fips205 0.5.0 | 32 | 17088 | 64 |
+ 11:49:37 up 55 days, 13:14,  2 users,  load average: 2.42, 2.78, 2.33
