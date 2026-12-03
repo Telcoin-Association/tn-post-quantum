@@ -121,7 +121,7 @@ Five, not seven, because a record may name a committee shrunk to seven of the te
 |---|---|---|---|
 | **Warning**: a large quantum computer after years of visible progress | Nothing yet; later, as in Sudden | Everything, though published public keys stay on record (accounts C.11) | Demonstrations nearing the 1,200 to 1,450 logical qubits secp256k1 needs; the largest today run tens (landscape C) |
 | **Sudden**: a large quantum computer with little notice | BLS12-381 validator signatures, secp256k1 accounts, Ed25519 node identities (landscape C) | BLAKE3 and Keccak-256 hash links (landscape C); node-link sessions while ML-KEM-768 holds (inventory C.6) | Perhaps nothing public before forged transactions or a competing epoch-record chain (inventory A3) |
-| **Curve break**: a classical attack on elliptic curves | On one cryptographer's reading, 256-bit curves: secp256k1 and Ed25519 (landscape B; inferred) | BLS12-381, which need not fall with them: the NSA list names pairing-based cryptography separately (landscape B; inferred); hashes; node-link sessions | A published attack, or an agency or vendor naming a curve |
+| **Curve break**: a classical attack on elliptic curves | On one cryptographer's reading, 256-bit curves: P-256 (node-link certificates) and Ed25519, and by inference secp256k1; the X25519 half of the node-link key exchange too (landscape B; inferred) | Hashes; node-link sessions, which ML-KEM-768 keeps secret (inventory C.6); BLS12-381 is unknown: its signature groups have a 255-bit order, the same size class (`blst-0.3.16/blst/src/consts.c:28-31`), so plan for it holding and for it falling, which makes this Sudden (inferred) | A published attack, or an agency or vendor naming a curve |
 | **Lattice break**: ML-DSA or ML-KEM fails after migration | Post-quantum validator signatures used alone | A classical signature kept alongside, hash-based signatures, hashes (inferred) | An improved 30 November attack reaching ML-KEM and ML-DSA parameters, which reviewers expect (landscape B) |
 
 This week's evidence (landscape B).
@@ -185,7 +185,7 @@ Sizes follow feasibility A2: S is under one engineer-week, M one to three.
 | 11 | Signing not abstracted: 94 non-test files name a BLS type | Costlier signature changes | A signing interface returning both: in the first upgrade; M | inventory A6; feasibility A2 item 1 |
 | 12 | Documentation the code contradicts | Assumed protection | Correct it: no; not estimated | inventory A9, B9 |
 
-Gaps 1, 2 and 8 open under a classical break of 256-bit curves as well as a quantum computer; gaps 4, 5 and 9 need BLS12-381 to fall (section 4).
+Gaps 1, 2, 8 and 10, and probably 7, open under a classical break of 256-bit curves as well as a quantum computer; gaps 4, 5 and 9 open as well if the break reaches BLS12-381 (section 4).
 Every fix that needs an upgrade waits on gap 3, the cheapest to close.
 
 ## 7. Next steps for a launched network
@@ -330,10 +330,12 @@ First week: an upgrade that writes new post-quantum keys from an out-of-band tab
 Who decides: nobody is named, and the deciding keys are themselves in doubt.
 
 **Curve break.**
-If secp256k1 and Ed25519 fall but BLS12-381 holds, consensus and new-node sync hold (inferred), but accounts, owners who have signed and validators' execution keys do not (accounts C.4).
-A forged Ed25519 release signature can expose every updating validator's BLS key, turning this into Sudden (accounts C.9).
-Before: P1, P3, P4 and P5.
-First day: operators stop installing updates.
+Whether BLS12-381 falls too is unknown (section 4); if it does, this is Sudden.
+If it holds, consensus signatures and new-node sync hold (inferred), but accounts, owners who have signed and validators' execution keys do not (accounts C.4).
+Even then, exposed governance owner keys reach the committee: the multisig owns the registry, so a forger can eject validators, admit its own and pick the committee within a few epochs, and the same owners control the ten validator Safes (accounts C.2, C.3; `tn-contracts/src/consensus/ConsensusRegistry.sol:357,941,957`).
+A forged Ed25519 release signature, with a way to deliver the files, can expose every updating validator's BLS key, also turning this into Sudden (accounts C.9).
+Before: P1, P3, P4, P5 and separate owners for the validator Safes.
+First day: operators install only releases whose post-quantum signature (P3) verifies or whose digests are confirmed out of band.
 First week: an upgrade that refuses ECDSA transactions.
 Who decides: as in Sudden.
 
