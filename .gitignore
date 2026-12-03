@@ -1,0 +1,4 @@
+# Working files: plan, agent briefs and checkpoints. Not part of the record.
+tasks/
+# Scratch output of tools/build-pdf.sh.
+one-pager/build/
