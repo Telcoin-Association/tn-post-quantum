@@ -1,0 +1,24 @@
+# Header, footer and PDF metadata for one-pager/telcoin-network-quantum.md.
+# The title is NOT set here: it comes from the page's single "# " heading.
+# `badge` is the short label in the header band: the release the page describes.
+# Change it in the same commit that brings the page up to a later release.
+# Bump `version` and `date` whenever the page's content changes. `date` is printed
+# in the header as written and names the month only ("December 2026", never a day);
+# its year is the only year the page may print (tools/build-pdf.sh checks this).
+# pandoc cannot normalise a month-only date, so `date-meta` stays unset, the template
+# emits no dcterms tags and the PDF carries no creation date; that keeps the build
+# byte-reproducible.
+# The subtitle, badge and description are checked for the banned terms in
+# tools/build-pdf.sh; the description also becomes the PDF's subject.
+subtitle: What protects the network today, what does not yet, and how it will change
+badge: Mainnet v1.0.0
+version: "1.0"
+date: December 2026
+author: Telcoin Association
+description: >-
+  Which cryptography protects each part of Telcoin Network mainnet v1.0.0, which
+  parts a large quantum computer could threaten, and how the network plans to change.
+contact: devs@telcoin.org
+lang: en-GB
+# One page: no contents and no section numbers.
+toc-depth: 0

@@ -1,0 +1,73 @@
+# Telcoin Network and quantum computing
+
+<div class="wide">
+
+> [!NOTE]
+> This page covers Telcoin Network as released in mainnet v1.0.0: what protects each part, what a large quantum computer or other advance in code-breaking would put at risk, and how it will change.
+> It gives no dates and will be updated.
+
+## What protects what
+
+| Part | Protected by | Exposure | Path |
+|---|---|---|---|
+| Ledger record | 256-bit hashes (BLAKE3, Keccak-256) | Weakened only modestly by known quantum attacks | No change planned |
+| Validator votes | BLS12-381 signatures | Forgeable by a large quantum computer | Post-quantum signatures, by network upgrade |
+| Randomness | Hashes of validator signatures | Predictable if those signatures are forged | Redesigned with the validator upgrade |
+| Accounts | secp256k1 signatures, as on Ethereum | Forgeable once an account's public key is visible on chain | Ethereum's post-quantum account standards |
+| Keys on disk | AES-256, keyed by a passphrase | Not meaningfully weakened | No change needed |
+| Node links | Hybrid key exchange (X25519 with ML-KEM-768) | Session secrecy covered; identity checks still classical | Post-quantum identity checks to follow |
+
+- Hashes protect the record; signatures decide who may add to it.
+- Telcoin Network is not yet post-quantum: it uses Ethereum's signature schemes and will replace them as set out here.
+
+</div>
+
+<div class="columns">
+
+## Why the record holds
+
+Every consensus record contains the 256-bit hash of the one before it, and every block after genesis carries the hash of the consensus record that ordered it.
+Known quantum attacks weaken these hashes only modestly, so a record nodes already hold cannot be changed without changing every later record.
+
+## What would be at risk
+
+Validators sign with BLS12-381 and ordinary accounts with secp256k1, both elliptic-curve schemes that Ethereum also uses.
+A large enough quantum computer, or a comparable advance in mathematics, could forge both.
+An attacker could then disrupt the network, or move funds from any account whose public key is visible on chain, which includes every account that has sent a transaction.
+A node joining from scratch also relies on validator signatures to tell the real history from a forged one.
+No computer or mathematical method able to do this is publicly known today.
+Governments and standards bodies are nonetheless asking organisations to take stock of the cryptography they depend on and to plan its replacement; this page is that stock-take for Telcoin Network.
+
+## How the network changes
+
+Protocol upgrades ship in node releases and switch on at a set epoch, so every node changes rules at the same boundary.
+The Adiri testnet has switched on seven protocol changes this way.
+The mainnet genesis committee has ten validators, each admitted by governance, so replacing validator keys is a coordinated upgrade among known operators.
+
+<div class="col-break"></div>
+
+## The plan
+
+- Validators add post-quantum signatures beside BLS through a network upgrade.
+  This work is Telcoin's own, because its consensus is its own.
+  A committee this small can carry one post-quantum signature per validator, without the signature-aggregation research that much larger validator sets need.
+- Accounts follow Ethereum.
+  The EVM community is developing post-quantum account signatures together, and Telcoin Network will adopt its standards through an upgrade.
+- Ordering and execution are separate layers, so a new account signature changes how transactions are checked, not how they are ordered.
+
+## For holders
+
+You do not need to do anything now.
+Be wary of anyone urging a "quantum migration" of your TEL: real changes will be announced through official Telcoin channels, and nobody will ever need your recovery phrase.
+
+## For operators
+
+No action is needed today.
+Keep running signed releases, and protect your validator key and its passphrase.
+Key changes will arrive as a release with step-by-step instructions.
+
+## Contact
+
+Email devs@telcoin.org with questions about this page.
+
+</div>
