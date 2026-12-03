@@ -12,7 +12,7 @@
 |---|---|---|---|
 | Ledger record | 256-bit hashes (BLAKE3, Keccak-256) | Weakened only modestly by known quantum attacks | No change planned |
 | Validator votes | BLS12-381 signatures | Forgeable by a large quantum computer | Post-quantum signatures, by network upgrade |
-| Randomness | Hashes of validator signatures | Predictable if those signatures are forged | Redesigned with the validator upgrade |
+| Randomness | Hashes of validator signatures | Predictable if validator keys are broken | Redesign to follow the validator upgrade |
 | Accounts | secp256k1 signatures, as on Ethereum | Forgeable once an account's public key is visible on chain | Ethereum's post-quantum account standards |
 | Keys on disk | AES-256, keyed by a passphrase | Not meaningfully weakened | No change needed |
 | Node links | Hybrid key exchange (X25519 with ML-KEM-768) | Session secrecy covered; identity checks still classical | Post-quantum identity checks to follow |
