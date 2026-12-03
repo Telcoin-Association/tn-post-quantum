@@ -17,8 +17,8 @@
 | Keys on disk | AES-256, keyed by a passphrase | Encryption little affected | No change needed |
 | Node links | Hybrid key exchange (X25519 with ML-KEM-768) | Session secrecy covered; identity checks still classical | Post-quantum identity checks planned |
 
-- Hashes protect the record; signatures decide who may add to it.
-- Telcoin Network is not yet post-quantum: it relies on elliptic-curve signatures, as Ethereum does, and plans to add post-quantum ones.
+- Hashes protect the record; signatures decide who adds to it.
+- Telcoin Network is not yet post-quantum: like Ethereum, it relies on elliptic-curve signatures today.
 
 </div>
 
